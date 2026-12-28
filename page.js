@@ -1,6 +1,11 @@
 const page = document.body.dataset.grade;
 const list = document.getElementById("list");
-const sections = page === "fun" ? [null] : ["חומש", "חגים and more"];
+const SECTIONS = {
+  "6": ["שרשים and Word List", "Skill List", "Rashi"],
+  "7": ["שרשים and Word List", "Skill List", "Rashi"],
+  "fun": [null],
+};
+const sections = SECTIONS[page];
 
 for (const name of sections) {
   const section = document.createElement("section");
@@ -21,7 +26,7 @@ for (const name of sections) {
     const link = document.createElement("a");
     link.className = "game";
     link.href = g.file;
-    link.dir = "auto";
+    link.dir = /[a-z]/i.test(g.title) ? "ltr" : "rtl";
     link.textContent = g.title;
     section.append(link);
   }

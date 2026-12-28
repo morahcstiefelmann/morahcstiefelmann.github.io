@@ -1,0 +1,1485 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hebrew Word Trail</title>
+<style>
+
+  :root{
+    --bg: #FAF6EC;
+    --bg-alt: #F0E9D8;
+    --paper: #FFFDF8;
+    --ink: #24314A;
+    --ink-soft: #5A6A85;
+    --accent: #A23B3B;
+    --accent-dark: #7E2C2C;
+    --gold: #B8863B;
+    --gold-soft: #E8D9B5;
+    --sage: #4C7A52;
+    --sage-soft: #DCE8DC;
+    --error: #B5482E;
+    --line: #DDD2B8;
+    --radius: 14px;
+    --shadow: 0 2px 10px rgba(36,49,74,0.08);
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:"Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+    min-height:100vh;
+    -webkit-font-smoothing:antialiased;
+  }
+  #app{max-width:760px;margin:0 auto;padding:18px 18px 60px;min-height:100vh;}
+
+  .bsd{
+    text-align:center;
+    color:var(--gold);
+    font-size:13px;
+    letter-spacing:0.5px;
+    margin-bottom:6px;
+    font-family:Calibri, Arial, sans-serif;
+  }
+
+  h1,h2,h3{font-family:Georgia, "Times New Roman", serif; font-weight:600; margin:0 0 6px;}
+  .heb{
+    direction:rtl;
+    unicode-bidi:embed;
+    font-family:Calibri, Arial, sans-serif;
+  }
+
+  .center{text-align:center;}
+  .muted{color:var(--ink-soft);}
+  .small{font-size:13px;}
+
+  input[type=text]{
+    width:100%;
+    padding:12px 14px;
+    font-size:16px;
+    border:1px solid var(--line);
+    border-radius:10px;
+    background:var(--paper);
+    color:var(--ink);
+    font-family:inherit;
+  }
+  input[type=text]:focus{outline:2px solid var(--gold); outline-offset:1px;}
+
+  button{
+    font-family:inherit;
+    cursor:pointer;
+    border:none;
+    border-radius:10px;
+    font-size:15px;
+    transition:transform 0.08s ease, background 0.15s ease;
+  }
+  button:active{transform:scale(0.97);}
+  @media (prefers-reduced-motion: reduce){
+    button, .flip-card, .tile, .fade-in { transition:none !important; animation:none !important; }
+  }
+
+  .btn-primary{
+    background:var(--accent);
+    color:#fff;
+    padding:14px 22px;
+    font-weight:600;
+  }
+  .btn-primary:hover{background:var(--accent-dark);}
+  .btn-secondary{
+    background:var(--paper);
+    color:var(--ink);
+    border:1px solid var(--line);
+    padding:12px 18px;
+  }
+  .btn-secondary:hover{background:var(--bg-alt);}
+  .btn-ghost{
+    background:transparent;
+    color:var(--ink-soft);
+    padding:6px 10px;
+    font-size:13px;
+    text-decoration:underline;
+  }
+  .btn-block{width:100%;}
+  .row{display:flex; gap:10px; align-items:center;}
+  .row-wrap{display:flex; gap:10px; flex-wrap:wrap;}
+
+  .card{
+    background:var(--paper);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    box-shadow:var(--shadow);
+    padding:20px;
+  }
+
+  header.topbar{
+    display:flex; align-items:center; justify-content:space-between;
+    margin-bottom:18px;
+  }
+  header.topbar .who{font-size:13px; color:var(--ink-soft);}
+  .back-btn{
+    background:transparent; color:var(--ink-soft); font-size:14px; padding:6px 4px;
+  }
+
+  /* PATH SCREEN */
+  .trail{
+    position:relative;
+    padding:10px 0 20px;
+  }
+  .trail::before{
+    content:"";
+    position:absolute;
+    left:29px; top:10px; bottom:10px; width:3px;
+    background:linear-gradient(var(--gold-soft), var(--line));
+    border-radius:3px;
+  }
+  .trail-node{
+    position:relative;
+    display:flex; align-items:center; gap:16px;
+    padding:14px 6px;
+    margin-bottom:2px;
+  }
+  .node-dot{
+    flex:0 0 auto;
+    width:60px; height:60px; border-radius:50%;
+    display:flex; align-items:center; justify-content:center;
+    background:var(--paper); border:3px solid var(--line);
+    z-index:1;
+  }
+  .node-dot.unlocked{border-color:var(--gold); background:#fff;}
+  .node-dot.done{border-color:var(--sage); background:var(--sage-soft);}
+  .node-dot svg{width:24px; height:24px;}
+  .node-info{flex:1;}
+  .node-title{font-family:Georgia, serif; font-size:17px; font-weight:600;}
+  .node-sub{font-size:12.5px; color:var(--ink-soft); margin-top:2px;}
+  .node-btn{
+    flex:0 0 auto;
+  }
+  .locked-label{color:var(--ink-soft); font-size:13px;}
+
+  /* WORD TABLE */
+  .word-table{width:100%; border-collapse:collapse;}
+  .word-table td{padding:9px 6px; border-bottom:1px solid var(--line); font-size:16px; vertical-align:middle;}
+  .word-table td.heb-cell{direction:rtl; font-family:Calibri, Arial, sans-serif; font-size:19px; width:45%;}
+  .word-table tr:last-child td{border-bottom:none;}
+
+  .game-grid{
+    display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:16px;
+  }
+  .game-tile{
+    background:var(--paper); border:1px solid var(--line); border-radius:12px;
+    padding:16px 12px; text-align:center; font-weight:600; font-size:14.5px;
+    color:var(--ink);
+  }
+  .game-tile:hover{background:var(--bg-alt);}
+  .game-tile .icon{font-size:26px; display:block; margin-bottom:6px;}
+
+  .test-cta{
+    margin-top:20px; padding:18px; border-radius:14px;
+    background:var(--ink); color:#fff; text-align:center;
+  }
+  .test-cta h3{color:#fff; font-family:Georgia,serif;}
+  .test-cta p{color:#CBD3E1; font-size:13.5px; margin:4px 0 14px;}
+  .test-cta button{background:var(--gold); color:#2A2210; font-weight:700; padding:13px 24px;}
+
+  /* FLASHCARDS */
+  .flip-stage{perspective:1200px; margin:30px auto; width:100%; max-width:420px; height:220px;}
+  .flip-card{
+    position:relative; width:100%; height:100%;
+    transform-style:preserve-3d; transition:transform 0.5s;
+    cursor:pointer;
+  }
+  .flip-card.flipped{transform:rotateY(180deg);}
+  .flip-face{
+    position:absolute; inset:0; backface-visibility:hidden;
+    border-radius:16px; display:flex; align-items:center; justify-content:center;
+    padding:20px; text-align:center; box-shadow:var(--shadow); border:1px solid var(--line);
+  }
+  .flip-front{background:var(--paper); font-size:34px;}
+  .flip-back{background:var(--ink); color:#fff; transform:rotateY(180deg); font-size:22px;}
+
+  /* MATCHING / MEMORY */
+  .match-cols{display:flex; gap:14px;}
+  .match-col{flex:1; display:flex; flex-direction:column; gap:8px;}
+  .match-item{
+    padding:12px 10px; border-radius:10px; border:1px solid var(--line);
+    background:var(--paper); text-align:center; font-size:16px; cursor:pointer;
+  }
+  .match-item.heb{direction:rtl; font-family:Calibri, Arial, sans-serif; font-size:18px;}
+  .match-item.selected{border-color:var(--gold); background:var(--gold-soft);}
+  .match-item.matched{border-color:var(--sage); background:var(--sage-soft); opacity:0.55; cursor:default;}
+  .match-item.wrong{border-color:var(--error); background:#F6DEDA;}
+
+  .memory-grid{display:grid; grid-template-columns:repeat(4,1fr); gap:9px; margin-top:16px;}
+  .tile{
+    aspect-ratio:1; border-radius:10px; border:1px solid var(--line);
+    background:var(--ink); color:#fff; display:flex; align-items:center; justify-content:center;
+    font-size:22px; cursor:pointer; transition:background 0.2s;
+    padding:4px; text-align:center;
+  }
+  .tile.revealed{background:var(--paper); color:var(--ink);}
+  .tile.revealed.heb{direction:rtl; font-family:Calibri, Arial, sans-serif; font-size:15px;}
+  .tile.matched{background:var(--sage-soft); color:var(--ink); border-color:var(--sage); cursor:default;}
+
+  /* QUIZ / TEST */
+  .quiz-prompt{
+    text-align:center; margin:18px 0 22px;
+  }
+  .quiz-prompt .word{
+    font-size:40px; direction:rtl; font-family:Calibri, Arial, sans-serif;
+  }
+  .choices{display:flex; flex-direction:column; gap:10px;}
+  .choice-btn{
+    padding:14px 16px; text-align:left; background:var(--paper);
+    border:1.5px solid var(--line); font-size:16px;
+  }
+  .choice-btn:hover{border-color:var(--gold);}
+  .choice-btn.correct{background:var(--sage-soft); border-color:var(--sage);}
+  .choice-btn.incorrect{background:#F6DEDA; border-color:var(--error);}
+
+  .progress-bar-wrap{height:8px; background:var(--bg-alt); border-radius:4px; overflow:hidden; margin:12px 0 4px;}
+  .progress-bar-fill{height:100%; background:var(--gold); border-radius:4px; transition:width 0.3s ease;}
+
+  .round-tag{
+    display:inline-block; background:var(--gold-soft); color:var(--ink);
+    font-size:12.5px; padding:4px 10px; border-radius:20px; margin-bottom:8px;
+  }
+
+  .celebrate{
+    text-align:center; padding:30px 20px;
+    animation:pop 0.4s ease;
+  }
+  @keyframes pop{ from{transform:scale(0.85); opacity:0;} to{transform:scale(1); opacity:1;} }
+  .celebrate .badge{font-size:56px;}
+
+  .teacher-section{margin-bottom:28px;}
+  .list-edit-row{display:flex; gap:8px; margin-bottom:6px; align-items:center;}
+  .list-edit-row input{flex:1;}
+  .x-btn{background:var(--bg-alt); color:var(--error); padding:8px 11px; font-size:14px;}
+  table.dash{width:100%; border-collapse:collapse; font-size:14px;}
+  table.dash th, table.dash td{padding:8px 6px; border-bottom:1px solid var(--line); text-align:left;}
+  table.dash th{color:var(--ink-soft); font-weight:600; font-size:12.5px; text-transform:none;}
+
+  .footer-link{text-align:center; margin-top:26px;}
+  .empty-note{
+    background:var(--bg-alt); border:1px dashed var(--line); border-radius:10px;
+    padding:14px; font-size:13.5px; color:var(--ink-soft); margin-bottom:16px;
+  }
+
+
+  /* ---- Open-menu additions ---- */
+  .menu-row{display:flex; align-items:center; gap:14px; padding:12px 4px; border-bottom:1px solid var(--line);}
+  .menu-row .node-title{font-family:Georgia, serif; font-size:17px; font-weight:600;}
+  .menu-row.review{background:var(--gold-soft); border:1px solid var(--gold); border-radius:12px; margin:10px 0; padding:12px 14px;}
+  .num-dot{flex:0 0 auto; width:42px; height:42px; border-radius:50%; border:2px solid var(--gold); background:#fff;
+           display:flex; align-items:center; justify-content:center; font-weight:600; color:var(--ink);}
+  .menu-row.review .num-dot{background:var(--gold); color:#2A2210; border-color:var(--gold);}
+  .btn-gold{background:var(--gold); color:#2A2210; font-weight:700; padding:12px 18px;}
+  .missed-list{margin:14px auto; max-width:420px; text-align:left; background:var(--paper); border:1px solid var(--line); border-radius:12px; padding:10px 14px;}
+  .missed-list div{display:flex; justify-content:space-between; gap:12px; padding:6px 0; border-bottom:1px solid var(--line);}
+  .missed-list div:last-child{border-bottom:none;}
+  .btn-row{display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin-top:14px;}
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<script>
+window.onerror = function (msg) {
+  var app = document.getElementById('app');
+  if (app && !app.getAttribute('data-ok')) {
+    app.innerHTML = '<div style="max-width:520px;margin:40px auto;padding:20px;border:1px solid #DDD2B8;border-radius:14px;background:#FFFDF8;font-family:Arial,sans-serif;color:#24314A">' +
+      '<h2 style="margin-top:0">The game could not start on this computer</h2>' +
+      '<p>Please tell your teacher, and include this message:</p>' +
+      '<p style="font-family:monospace;font-size:13px;color:#B5482E">' + String(msg).replace(/[<>&]/g, '') + '</p></div>';
+  }
+};
+</script>
+<script>
+var _ref3;
+function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
+function _callSpread(a, e, l) { return a.apply(e, l); }
+var DEFAULT_LISTS = [
+{ id: "list_1", title: "רשימה 1", words: [
+  { hebrew: "י.ש.ב", english: "Sit" },
+  { hebrew: "נ.ש.א", english: "Lift Up" },
+  { hebrew: "מ.ה.ר", english: "Hurry" },
+  { hebrew: "א.כ.ל", english: "Eat" },
+  { hebrew: "ש.ו.ב", english: "Return" },
+  { hebrew: "ה.י.ה", english: "To Be" },
+  { hebrew: "י.ל.ד", english: "Give Birth / Bring Forth" },
+  { hebrew: "י.ר.א", english: "Fearful" },
+  { hebrew: "ק.ו.ם", english: "Rise" },
+  { hebrew: "כ.ל.ה", english: "Finish" },
+  { hebrew: "ש.פ.ט", english: "Judge" },
+  { hebrew: "מ.צ.א", english: "Find" },
+  { hebrew: "י.צ.א", english: "Go Out" },
+  { hebrew: "ש.ב.ר", english: "Break" },
+  { hebrew: "מ.ו.ת", english: "Death" },
+  { hebrew: "ב.כ.ה", english: "Cry" },
+  { hebrew: "ש.ת.ה", english: "Drink" },
+  { hebrew: "ש.ק.ה", english: "Give To Drink" },
+  { hebrew: "י.ד.ע", english: "Know" },
+  { hebrew: "ע.מ.ד", english: "Stand" }
+]},
+{ id: "list_2", title: "רשימה 2", words: [
+  { hebrew: "ש.א.ל", english: "Ask" },
+  { hebrew: "ה.ר.ה", english: "Be Pregnant / Conceive" },
+  { hebrew: "פ.ר.ד", english: "Separate" },
+  { hebrew: "מ.ל.א", english: "Fill" },
+  { hebrew: "ג.ד.ל", english: "Grow / Big / Great" },
+  { hebrew: "א.ה.ב", english: "Love" },
+  { hebrew: "מ.כ.ר", english: "Sell" },
+  { hebrew: "י.ר.ד", english: "Go Down" },
+  { hebrew: "ר.ב.ה", english: "Multiply" },
+  { hebrew: "ה.ר.ג", english: "Kill" },
+  { hebrew: "ח.פ.ר", english: "Dig" },
+  { hebrew: "ע.ל.ה", english: "Ascend" },
+  { hebrew: "ל.ב.ש", english: "Clothe" },
+  { hebrew: "א.ר.ר", english: "Curse" },
+  { hebrew: "צ.ע.ק", english: "Cry Out" },
+  { hebrew: "ב.נ.ה", english: "Build" },
+  { hebrew: "מֵאָה", english: "One Hundred" },
+  { hebrew: "אָדוֹן", english: "Master" }
+]},
+{ id: "list_3", title: "רשימה 3", words: [
+  { hebrew: "שָׂדֶה", english: "Field" },
+  { hebrew: "כֶּסֶף", english: "Money / Silver" },
+  { hebrew: "אֹזֶן", english: "Ear" },
+  { hebrew: "שָׁם", english: "There" },
+  { hebrew: "עֶבֶד", english: "Servant" },
+  { hebrew: "גָּמָל", english: "Camel" },
+  { hebrew: "חֶסֶד", english: "Kindness" },
+  { hebrew: "אָח", english: "Brother" },
+  { hebrew: "זָהָב", english: "Gold" },
+  { hebrew: "מָקוֹם", english: "Place / Space" },
+  { hebrew: "בַּת", english: "Daughter" },
+  { hebrew: "אָחוֹת", english: "Sister" },
+  { hebrew: "מִשְׁפָּחָה", english: "Family" },
+  { hebrew: "שִׁשִּׁים", english: "Sixty" },
+  { hebrew: "נַעַר", english: "Lad" },
+  { hebrew: "רָעָב", english: "Famine" },
+  { hebrew: "זֶרַע", english: "Seed / Children" },
+  { hebrew: "מֶלֶךְ", english: "King" }
+]},
+{ id: "list_4", title: "רשימה 4", words: [
+  { hebrew: "גַּם", english: "Also" },
+  { hebrew: "עַיִן", english: "Eye" },
+  { hebrew: "קוֹל", english: "Voice" },
+  { hebrew: "קְלָלָה", english: "Curse" },
+  { hebrew: "שֵׁם", english: "Name" },
+  { hebrew: "בֵּן", english: "Son" },
+  { hebrew: "אֹהֶל", english: "Tent" },
+  { hebrew: "בַּיִת", english: "House" },
+  { hebrew: "אֱנוֹשׁ", english: "Man" },
+  { hebrew: "אִם", english: "If" },
+  { hebrew: "אִישׁ", english: "Man" },
+  { hebrew: "מִלְחָמָה", english: "War" },
+  { hebrew: "רִיב", english: "Fight (Argument)" },
+  { hebrew: "אִשָּׁה", english: "Woman" },
+  { hebrew: "עָוֹן", english: "Sin" },
+  { hebrew: "קֶבֶר", english: "Grave" },
+  { hebrew: "נַעֲרָה", english: "Girl" },
+  { hebrew: "רֶגֶל", english: "Foot" }
+]},
+{ id: "list_5", title: "רשימה 5", words: [
+  { hebrew: "צֹאן", english: "Sheep" },
+  { hebrew: "בָּקָר", english: "Cattle" },
+  { hebrew: "חֲמוֹר", english: "Donkey" },
+  { hebrew: "מָה", english: "What" },
+  { hebrew: "לָמָּה", english: "Why" },
+  { hebrew: "לֹא", english: "No" },
+  { hebrew: "מְאֹד", english: "Very" },
+  { hebrew: "פ.ג.ע", english: "Meet" },
+  { hebrew: "ל.ו.ן", english: "Lodge (Sleepover)" },
+  { hebrew: "אֶבֶן", english: "Stone" },
+  { hebrew: "ש.כ.ב", english: "Lie Down" },
+  { hebrew: "ח.ל.ם", english: "Dream" },
+  { hebrew: "ע.ז.ב", english: "Leave" },
+  { hebrew: "ק.ו.ץ", english: "Awake" },
+  { hebrew: "א.ס.ף", english: "Gather" },
+  { hebrew: "נ.ג.ש", english: "Approach" },
+  { hebrew: "פ.ת.ח", english: "Open" },
+  { hebrew: "ק.נ.א", english: "Jealous" }
+]},
+{ id: "list_6", title: "רשימה 6", words: [
+  { hebrew: "ז.כ.ר", english: "Mention / Remember" },
+  { hebrew: "פ.ר.ץ", english: "Burst" },
+  { hebrew: "ע.נ.ה", english: "Answer" },
+  { hebrew: "ב.ר.ח", english: "Flee" },
+  { hebrew: "ז.ב.ח", english: "Sacrifice" },
+  { hebrew: "ש.מ.ר", english: "Guard" },
+  { hebrew: "ק.ר.ע", english: "Tear" },
+  { hebrew: "ש.ח.ט", english: "Slaughter" },
+  { hebrew: "צ.ח.ק", english: "Laugh" },
+  { hebrew: "ג.נ.ב", english: "Steal" },
+  { hebrew: "קֵץ", english: "End" },
+  { hebrew: "י.ש.ן", english: "Sleep" },
+  { hebrew: "ב.ל.ע", english: "Swallow" },
+  { hebrew: "ס.פ.ר", english: "Tell" },
+  { hebrew: "ח.ל.ף", english: "Change" },
+  { hebrew: "ש.ב.ע", english: "To Be Satisfied" },
+  { hebrew: "ק.ב.ץ", english: "Gather" }
+]},
+{ id: "list_7", title: "רשימה 7", words: [
+  { hebrew: "ב.ח.ן", english: "Test (Try)" },
+  { hebrew: "א.ס.ר", english: "Bound (Jailed)" },
+  { hebrew: "צ.ו.ה", english: "Command" },
+  { hebrew: "ח.ר.ד", english: "Tremble" },
+  { hebrew: "ר.ח.ץ", english: "Rinse" },
+  { hebrew: "נ.ש.ג", english: "Catch Up" },
+  { hebrew: "כִּי", english: "Because / That / When / Only" },
+  { hebrew: "ע.צ.ב", english: "Sad / Upset" },
+  { hebrew: "ג.ו.ר", english: "Temporarily Settle" },
+  { hebrew: "ל.ק.ט", english: "Collect" },
+  { hebrew: "ת.מ.ם", english: "Finish / Complete" },
+  { hebrew: "ש.א.ר", english: "Leftover" },
+  { hebrew: "ת.מ.ך", english: "Support" },
+  { hebrew: "ג.ו.ע", english: "Expire" },
+  { hebrew: "ח.ש.ב", english: "Thought" },
+  { hebrew: "יָם", english: "West" },
+  { hebrew: "קֶדֶם", english: "East" },
+  { hebrew: "צָפוֹן", english: "North" }
+]},
+{ id: "list_8", title: "רשימה 8", words: [
+  { hebrew: "נֶגֶב", english: "South" },
+  { hebrew: "בּוֹר", english: "Pit" },
+  { hebrew: "בֶּגֶד", english: "Garment / Clothes" },
+  { hebrew: "דֶּרֶךְ", english: "Way" },
+  { hebrew: "מַטֶּה", english: "Staff" },
+  { hebrew: "שַׂר", english: "Chief" },
+  { hebrew: "יָפֶה", english: "Nice" },
+  { hebrew: "חֵטְא", english: "Sin" },
+  { hebrew: "מְלָאכָה", english: "Work" },
+  { hebrew: "חוּץ", english: "Outside" },
+  { hebrew: "כּוֹס", english: "Cup" },
+  { hebrew: "עִבְרִי", english: "Jew" },
+  { hebrew: "גֶּפֶן", english: "Vine" },
+  { hebrew: "גְּבוּל", english: "Border" },
+  { hebrew: "רֹאשׁ", english: "Head" },
+  { hebrew: "גּוֹי", english: "Nation" },
+  { hebrew: "אֵם", english: "Mother" },
+  { hebrew: "פ.ר.ה", english: "Fruitful" }
+]},
+{ id: "list_9", title: "רשימה 9", words: [
+  { hebrew: "ש.ר.ץ", english: "Swarm" },
+  { hebrew: "ע.צ.ם", english: "Powerful" },
+  { hebrew: "ח.כ.ם", english: "Wise" },
+  { hebrew: "י.ס.ף", english: "Add / Continue" },
+  { hebrew: "מ.ר.ר", english: "Bitter" },
+  { hebrew: "ש.ו.ם", english: "Put" },
+  { hebrew: "ש.ל.ך", english: "Throw" },
+  { hebrew: "צ.פ.נ", english: "Hide" },
+  { hebrew: "י.כ.ל", english: "Able" },
+  { hebrew: "ח.מ.ל", english: "Pity" },
+  { hebrew: "פ.נ.ה", english: "Turn To" },
+  { hebrew: "ט.מ.נ", english: "Hide" },
+  { hebrew: "ב.ק.ש", english: "Seek" },
+  { hebrew: "ג.ר.ש", english: "Drive Out" },
+  { hebrew: "י.ש.ע", english: "Save" },
+  { hebrew: "ז.ע.ק", english: "Cry Out" },
+  { hebrew: "נ.ה.ג", english: "Lead" },
+  { hebrew: "ב.ע.ר", english: "Burn" }
+]},
+{ id: "list_10", title: "רשימה 10", words: [
+  { hebrew: "ק.ר.ב", english: "Close" },
+  { hebrew: "ס.ת.ר", english: "Hide" },
+  { hebrew: "נ.ב.ט", english: "Look" },
+  { hebrew: "ק.ר.ה", english: "Happen" },
+  { hebrew: "א.מ.ן", english: "Believe" },
+  { hebrew: "א.ח.ז", english: "Take Hold" },
+  { hebrew: "ש.פ.ך", english: "Spill" },
+  { hebrew: "דָּם", english: "Blood" },
+  { hebrew: "ח.ר.ה", english: "Fury" },
+  { hebrew: "ש.מ.ח", english: "Happy" },
+  { hebrew: "ר.כ.ב", english: "Ride" },
+  { hebrew: "מ.א.ן", english: "Refuse" },
+  { hebrew: "פ.ג.ש", english: "Meet" },
+  { hebrew: "כ.ר.ת", english: "Cut" },
+  { hebrew: "נ.ג.ע", english: "Touch" },
+  { hebrew: "ח.ו.ג", english: "Celebrate" },
+  { hebrew: "ש.ב.ת", english: "Cease" },
+  { hebrew: "כ.ב.ד", english: "Heavy" }
+]},
+{ id: "list_11", title: "רשימה 11", words: [
+  { hebrew: "נ.צ.ב", english: "Stand Firm" },
+  { hebrew: "נ.צ.ל", english: "Save" },
+  { hebrew: "ג.א.ל", english: "Redeem" },
+  { hebrew: "ה.פ.ך", english: "Transform" },
+  { hebrew: "נ.ט.ה", english: "Stretch Forth" },
+  { hebrew: "נ.כ.ה", english: "Hit" },
+  { hebrew: "נ.ג.ף", english: "Strike A Plague" },
+  { hebrew: "פ.ל.א", english: "Wonder" },
+  { hebrew: "ס.ק.ל", english: "To Stone" },
+  { hebrew: "ר.ח.ק", english: "Distant" },
+  { hebrew: "ז.ר.ק", english: "Throw / Sprinkle" },
+  { hebrew: "פ.ר.ש", english: "Spread Out" },
+  { hebrew: "כ.ס.ה", english: "Cover" },
+  { hebrew: "צ.מ.ח", english: "Grow" },
+  { hebrew: "טֶרֶם", english: "Yet (Before)" },
+  { hebrew: "נ.ו.ח", english: "Rest" },
+  { hebrew: "ס.ו.ר", english: "Remove" },
+  { hebrew: "מ.ע.ט", english: "Few" }
+]},
+{ id: "list_12", title: "רשימה 12", words: [
+  { hebrew: "ב.ש.ל", english: "Boil / Ripe" },
+  { hebrew: "ש.ר.ף", english: "Burn" },
+  { hebrew: "ק.ד.ש", english: "Holy / Separate" },
+  { hebrew: "שָׂכָר", english: "Reward" },
+  { hebrew: "חָדָשׁ", english: "New" },
+  { hebrew: "בְּאֵר", english: "Well" },
+  { hebrew: "גֵּר", english: "Stranger" },
+  { hebrew: "נַעַל", english: "Shoe" },
+  { hebrew: "פָּנִים", english: "Face" },
+  { hebrew: "חָלָב", english: "Milk" },
+  { hebrew: "דְּבַשׁ", english: "Honey" },
+  { hebrew: "אוֹת", english: "Sign" },
+  { hebrew: "נָחָשׁ", english: "Snake" },
+  { hebrew: "חָזָק", english: "Strong" },
+  { hebrew: "שֶׁלֶג", english: "Snow" },
+  { hebrew: "בָּשָׂר", english: "Flesh" },
+  { hebrew: "פֶּה", english: "Mouth / Opening" },
+  { hebrew: "שֶׁקֶר", english: "False" }
+]},
+{ id: "list_13", title: "רשימה 13", words: [
+  { hebrew: "זְרוֹעַ", english: "Arm" },
+  { hebrew: "כֵּן", english: "So" },
+  { hebrew: "קָשֶׁה", english: "Hard" },
+  { hebrew: "לְמַעַן", english: "In Order" },
+  { hebrew: "קֶרֶב", english: "Midst" },
+  { hebrew: "כֹּה", english: "So" },
+  { hebrew: "מָתַי", english: "When" },
+  { hebrew: "מָחָר", english: "Tomorrow" },
+  { hebrew: "עוֹד", english: "More" },
+  { hebrew: "כְּלִי", english: "Utensil" },
+  { hebrew: "חֵן", english: "Grace" },
+  { hebrew: "אַךְ", english: "Only / Just" },
+  { hebrew: "גֶּבֶר", english: "Man" },
+  { hebrew: "בְּכוֹר", english: "Firstborn" },
+  { hebrew: "חֹדֶשׁ", english: "Month" },
+  { hebrew: "אֵשׁ", english: "Fire" },
+  { hebrew: "קָהָל", english: "Congregation" },
+  { hebrew: "עֵדָה", english: "Assembly" }
+]},
+{ id: "list_14", title: "רשימה 14", words: [
+  { hebrew: "לְבַד", english: "Alone" },
+  { hebrew: "צָבָא", english: "Army" },
+  { hebrew: "דּוֹר", english: "Generation" },
+  { hebrew: "ת.ו.ר", english: "Scout" },
+  { hebrew: "פְּרִי", english: "Fruit" },
+  { hebrew: "רְחוֹב", english: "Street" },
+  { hebrew: "י.ר.ש", english: "Inherit" },
+  { hebrew: "ח.פ.ץ", english: "Desire" },
+  { hebrew: "ר.ג.ם", english: "Bombard" },
+  { hebrew: "נ.א.ץ", english: "Provoke" },
+  { hebrew: "דֶּבֶר", english: "Plague" },
+  { hebrew: "עָנָן", english: "Cloud" },
+  { hebrew: "עַמּוּד", english: "Pillar" },
+  { hebrew: "בְּלִי", english: "Un (Without)" },
+  { hebrew: "פ.ש.ע", english: "Sin" },
+  { hebrew: "פ.ק.ד", english: "Account For (Count / Remember / Appoint)" },
+  { hebrew: "ס.ל.ח", english: "Forgive" },
+  { hebrew: "נָא", english: "Please" }
+]},
+{ id: "list_15", title: "רשימה 15", words: [
+  { hebrew: "עֵקֶב", english: "Since" },
+  { hebrew: "רוּחַ", english: "Spirit / Wind" },
+  { hebrew: "ס.פ.ר", english: "Count" },
+  { hebrew: "ש.כ.ן", english: "Rest" },
+  { hebrew: "מ.א.ס", english: "Despise" },
+  { hebrew: "צ.ל.ח", english: "Success" },
+  { hebrew: "מ.ו.ש", english: "Draw" },
+  { hebrew: "אִשֶּׁה", english: "Fire Offering" },
+  { hebrew: "נ.ד.ר", english: "Vow" },
+  { hebrew: "רֵיחַ", english: "Fragrance" },
+  { hebrew: "נְדָבָה", english: "Donation" },
+  { hebrew: "מוֹעֵד", english: "Occasion" },
+  { hebrew: "מִנְחָה", english: "Gift" },
+  { hebrew: "סֹלֶת", english: "Flour" },
+  { hebrew: "ב.ל.ל", english: "Mix" },
+  { hebrew: "נ.ס.ך", english: "Pour" },
+  { hebrew: "כֶּבֶשׂ", english: "Sheep" },
+  { hebrew: "חֲצִי", english: "Half" }
+]},
+{ id: "list_16", title: "רשימה 16", words: [
+  { hebrew: "עֵז", english: "Goat" },
+  { hebrew: "תּוֹרָה", english: "Instruction" },
+  { hebrew: "מִשְׁפָּט", english: "Law" },
+  { hebrew: "ר.ו.ם", english: "High" },
+  { hebrew: "גֹּרֶן", english: "Silo" },
+  { hebrew: "ש.ג.ה", english: "Error" },
+  { hebrew: "פָּר", english: "Bull" },
+  { hebrew: "כ.פ.ר", english: "Atone" },
+  { hebrew: "ב.ז.ה", english: "Scorn" },
+  { hebrew: "כָּנָף", english: "Corner / Wing" },
+  { hebrew: "ב.ד.ל", english: "Divide" },
+  { hebrew: "ע.ב.ד", english: "Work" },
+  { hebrew: "ש.ר.ת", english: "Serve" },
+  { hebrew: "כֶּרֶם", english: "Vineyard" },
+  { hebrew: "ק.צ.ף", english: "Anger" },
+  { hebrew: "שְׁאוֹל", english: "Grave" },
+  { hebrew: "א.ב.ד", english: "Lost" },
+  { hebrew: "פ.ר.ח", english: "Bloom" }
+]},
+{ id: "list_17", title: "רשימה 17", words: [
+  { hebrew: "הִנֵּה", english: "Behold (Look)" },
+  { hebrew: "א.ש.ם", english: "Guilt" },
+  { hebrew: "נ.ו.ף", english: "Wave" },
+  { hebrew: "חֹק", english: "Law" },
+  { hebrew: "חֵלֶב", english: "Fat" },
+  { hebrew: "ח.ר.ם", english: "Restrict" },
+  { hebrew: "פ.ד.ה", english: "Redeem" },
+  { hebrew: "טָמֵא", english: "Impure" },
+  { hebrew: "בְּרִית", english: "Covenant" },
+  { hebrew: "חֵלֶק", english: "Portion" },
+  { hebrew: "דָּגָן", english: "Grain" },
+  { hebrew: "נֹכַח", english: "Opposite" },
+  { hebrew: "עוֹר", english: "Animal Hide" },
+  { hebrew: "תּוֹךְ", english: "In" },
+  { hebrew: "טָהוֹר", english: "Pure" },
+  { hebrew: "עֶצֶם", english: "Bone" },
+  { hebrew: "ט.ב.ל", english: "Dunk" },
+  { hebrew: "לוּ", english: "If-Only" }
+]},
+{ id: "list_18", title: "רשימה 18", words: [
+  { hebrew: "סֶלַע", english: "Stone" },
+  { hebrew: "קָצֶה", english: "Edge" },
+  { hebrew: "פֶּן", english: "Lest" },
+  { hebrew: "פ.ש.ט", english: "Stark" },
+  { hebrew: "ש.ב.ה", english: "Capture" },
+  { hebrew: "קָצָר", english: "Short" },
+  { hebrew: "נ.ש.ך", english: "Bite" },
+  { hebrew: "ח.נ.ה", english: "Encamp" },
+  { hebrew: "נַחַל", english: "Valley / Stream" },
+  { hebrew: "עַז", english: "Bold" },
+  { hebrew: "ר.ג.ל", english: "Spy" },
+  { hebrew: "ר.ב.ץ", english: "Crouch" },
+  { hebrew: "בָּמָה", english: "Height" },
+  { hebrew: "ק.ר.ה", english: "Happen" },
+  { hebrew: "צוּר", english: "Rock" },
+  { hebrew: "גִּבְעָה", english: "Hill" },
+  { hebrew: "נַחַשׁ", english: "Magic" },
+  { hebrew: "עֵת", english: "Time" }
+]},
+{ id: "list_19", title: "רשימה 19", words: [
+  { hebrew: "פ.ע.ל", english: "Do" },
+  { hebrew: "אֲרִי", english: "Lion" },
+  { hebrew: "פַּעַם", english: "Time" },
+  { hebrew: "נְאֻם", english: "Speaking" },
+  { hebrew: "חֵץ", english: "Arrow" },
+  { hebrew: "גּוֹרָל", english: "Lot" },
+  { hebrew: "עֵד", english: "Witness" },
+  { hebrew: "מ.ע.ל", english: "Treachery" },
+  { hebrew: "כ.ח.ש", english: "Deny" },
+  { hebrew: "א.ב.ד", english: "Perish / Lose" },
+  { hebrew: "א.ו.ה", english: "Desire / Long For" },
+  { hebrew: "א.ז.נ", english: "Listen" },
+  { hebrew: "א.כ.ל", english: "Eat / Consume" },
+  { hebrew: "א.מ.נ", english: "Be Firm / Trust" },
+  { hebrew: "ב.ו.א", english: "Go In / Come" },
+  { hebrew: "ב.ח.ר", english: "Choose" },
+  { hebrew: "א.נ.נ", english: "Grieve / Complain" },
+  { hebrew: "א.מ.ר", english: "Say" }
+]},
+{ id: "list_20", title: "רשימה 20", words: [
+  { hebrew: "א.ס.פ", english: "Gather / Collect" },
+  { hebrew: "א.צ.ל", english: "Set Aside / Increase" },
+  { hebrew: "א.ר.כ", english: "Be Long / Prolong" },
+  { hebrew: "ב.ע.ר", english: "Burn / Ignite" },
+  { hebrew: "ב.ק.ע", english: "Cleave / Split" },
+  { hebrew: "ב.ק.ש", english: "Desire / Seek" },
+  { hebrew: "ב.ר.כ", english: "Bless" },
+  { hebrew: "ג.ו.ר", english: "Sojourn / Temporarily Live" },
+  { hebrew: "ג.ז.ז", english: "Shear" },
+  { hebrew: "ג.ל.ה", english: "Expose / Reveal" },
+  { hebrew: "ד.ב.ר", english: "Speak" },
+  { hebrew: "ד.ו.כ", english: "Pound / Crush" },
+  { hebrew: "ה.ל.כ", english: "Walk / Go" },
+  { hebrew: "ה.ס.ה", english: "Silence" },
+  { hebrew: "ז.ב.ח", english: "Sacrifice" },
+  { hebrew: "ז.נ.ה", english: "Stray / Commit Adultery" },
+  { hebrew: "ג.מ.ל", english: "Deal Well Or Ill With / Wean" },
+  { hebrew: "ג.ר.מ", english: "Cause / Bare (Bones)" }
+]},
+{ id: "list_21", title: "רשימה 21", words: [
+  { hebrew: "ג.ר.ע", english: "Withhold / Diminish" },
+  { hebrew: "ג.ר.ש", english: "Drive Out / Expel" },
+  { hebrew: "ח.ב.ש", english: "Bandage / Wrap / Saddle" },
+  { hebrew: "ח.ד.ל", english: "Prevent / Refrain / Cease" },
+  { hebrew: "ח.ז.ה", english: "Visualize / See" },
+  { hebrew: "ח.ז.ק", english: "Be Strong" },
+  { hebrew: "ח.ט.א", english: "Sin" },
+  { hebrew: "ח.י.ה", english: "Live" },
+  { hebrew: "ח.ל.ל", english: "Begin / Profane" },
+  { hebrew: "ד.ק.ר", english: "Stab / Pierce Through" },
+  { hebrew: "ד.ר.כ", english: "Tread" },
+  { hebrew: "ה.ר.ג", english: "Kill" },
+  { hebrew: "ז.ע.מ", english: "Be Angry / Rage" },
+  { hebrew: "ז.ר.ה", english: "Toss / Winnow / Scatter" },
+  { hebrew: "ט.ב.ל", english: "Dip" },
+  { hebrew: "ט.ה.ר", english: "Purify / Cleanse" },
+  { hebrew: "ט.ו.ב", english: "Be Good" },
+  { hebrew: "י.ב.ש", english: "Dry" }
+]},
+{ id: "list_22", title: "רשימה 22", words: [
+  { hebrew: "י.ד.ע", english: "Know" },
+  { hebrew: "י.ט.ב", english: "Be Good" },
+  { hebrew: "י.כ.ל", english: "Be Able" },
+  { hebrew: "י.נ.ח", english: "Set Down / Place" },
+  { hebrew: "ח.נ.ה", english: "Park / Camp" },
+  { hebrew: "ח.פ.צ", english: "Delight / Desire" },
+  { hebrew: "ח.פ.ר", english: "Be Ashamed / Dig" },
+  { hebrew: "ח.ר.ה", english: "Be Angry" },
+  { hebrew: "ח.ר.מ", english: "Restricted / Destroy / Consecrate" },
+  { hebrew: "ח.ש.ב", english: "Consider / Think" },
+  { hebrew: "י.ע.ד", english: "Assemble / Reserve" },
+  { hebrew: "י.ע.צ", english: "Give Counsel" },
+  { hebrew: "כ.ב.ד", english: "Honor / Be Heavy / Difficult" },
+  { hebrew: "כ.ב.ס", english: "Wash" },
+  { hebrew: "כ.ו.נ", english: "Establish / Prepare" },
+  { hebrew: "כ.ז.ב", english: "Lie" },
+  { hebrew: "כ.ל.א", english: "Stop / Hold Back / Imprison" },
+  { hebrew: "כ.ל.ה", english: "Destroy / Complete / Finish" }
+]},
+{ id: "list_23", title: "רשימה 23", words: [
+  { hebrew: "כ.ל.מ", english: "Be Ashamed" },
+  { hebrew: "ט.ח.נ", english: "Grind" },
+  { hebrew: "ט.מ.א", english: "Contaminate / Defile" },
+  { hebrew: "י.צ.ב", english: "Stand Firm" },
+  { hebrew: "י.ק.ע", english: "Dislocate / Hang" },
+  { hebrew: "י.ר.א", english: "Be Afraid" },
+  { hebrew: "י.ר.ד", english: "Go Down" },
+  { hebrew: "י.ר.ט", english: "Warp / Corrupt / Turn Aside" },
+  { hebrew: "י.ר.ק", english: "Spit" },
+  { hebrew: "י.ר.ש", english: "Conquer / Possess / Inherit" },
+  { hebrew: "י.ש.ע", english: "Deliver / Rescue" },
+  { hebrew: "י.ש.ר", english: "Go Straight / Be Right" },
+  { hebrew: "כ.ס.ה", english: "Conceal / Cover" },
+  { hebrew: "כ.פ.ר", english: "Deny / Remove / Atone" },
+  { hebrew: "כ.ר.ה", english: "Buy / Dig" },
+  { hebrew: "כ.ר.ת", english: "Cut" },
+  { hebrew: "כ.ת.ב", english: "Write" },
+  { hebrew: "כ.ת.ת", english: "Crush / Pound / Beat" }
+]},
+{ id: "list_24", title: "רשימה 24", words: [
+  { hebrew: "מ.נ.ע", english: "Withhold / Prevent" },
+  { hebrew: "מ.ע.ט", english: "Reduce / Decrease" },
+  { hebrew: "מ.צ.א", english: "Find" },
+  { hebrew: "מ.ר.ד", english: "Rebel" },
+  { hebrew: "מ.ר.ה", english: "Disobey / Defy" },
+  { hebrew: "מ.ש.ל", english: "Represent / Rule" },
+  { hebrew: "ל.ב.ש", english: "Clothe / Dress" },
+  { hebrew: "ל.ו.ן", english: "Lodge" },
+  { hebrew: "ל.ח.כ", english: "Lick" },
+  { hebrew: "ל.ח.מ", english: "Battle / Fight" },
+  { hebrew: "מ.א.ן", english: "Refuse" },
+  { hebrew: "מ.א.ס", english: "Reject / Despise" },
+  { hebrew: "מ.ו.ש", english: "Remove / Depart" },
+  { hebrew: "מ.ח.צ", english: "Crush / Split" },
+  { hebrew: "מ.נ.ה", english: "Assign / Appoint / Count" },
+  { hebrew: "נ.ג.ע", english: "Strike / Reach / Touch" },
+  { hebrew: "נ.ג.ף", english: "Beat / Afflict / Smite" },
+  { hebrew: "נ.א.צ", english: "Provoke / Anger / Despise" }
+]},
+{ id: "list_25", title: "רשימה 25", words: [
+  { hebrew: "נ.ב.א", english: "Prophesize" },
+  { hebrew: "נ.ב.ט", english: "Gaze / Look" },
+  { hebrew: "נ.ג.ד", english: "Oppose / Tell" },
+  { hebrew: "ל.ח.צ", english: "Oppress / Press / Squeeze" },
+  { hebrew: "ל.כ.ד", english: "Capture / Occupy" },
+  { hebrew: "ל.ק.ח", english: "Take" },
+  { hebrew: "ל.ק.ט", english: "Gather" },
+  { hebrew: "נ.ו.ח", english: "Rest" },
+  { hebrew: "נ.ו.ס", english: "Flee" },
+  { hebrew: "נ.ז.ה", english: "Sprinkle" },
+  { hebrew: "נ.ז.ל", english: "Flow" },
+  { hebrew: "נ.ח.מ", english: "Comfort / Regret / Give In" },
+  { hebrew: "נ.ט.ה", english: "Extend / Turn / Bend" },
+  { hebrew: "נ.ט.ע", english: "Plant" },
+  { hebrew: "נ.ט.ש", english: "Disperse / Abandon" },
+  { hebrew: "נ.ח.ה", english: "Lead" },
+  { hebrew: "נ.כ.ה", english: "Strike / Hit" },
+  { hebrew: "נ.ס.ה", english: "Prove / Try / Test" }
+]},
+{ id: "list_26", title: "רשימה 26", words: [
+  { hebrew: "נ.ס.ע", english: "Depart / Travel" },
+  { hebrew: "נ.פ.ל", english: "Fall" },
+  { hebrew: "נ.צ.ב", english: "Stand Upright / Stand Firm" },
+  { hebrew: "נ.ק.ב", english: "Specify / Pierce" },
+  { hebrew: "נ.ק.ה", english: "Be Innocent / Cleanse" },
+  { hebrew: "נ.ק.ר", english: "Gouge / Bore Out / Peck" },
+  { hebrew: "נ.ש.א", english: "Lift / Carry / Bear / Forgive" },
+  { hebrew: "נ.ש.כ", english: "Bite" },
+  { hebrew: "נ.ת.נ", english: "Give" },
+  { hebrew: "ס.ב.ב", english: "Turn / Go Around / Surround" },
+  { hebrew: "ס.ג.ר", english: "Obstruct / Close" },
+  { hebrew: "ס.ו.ר", english: "Turn Aside / Remove / Depart" },
+  { hebrew: "ס.כ.נ", english: "Endanger / Be Habituated" },
+  { hebrew: "ס.ל.ח", english: "Forgive" },
+  { hebrew: "ס.פ.ה", english: "Annihilate / Destroy / Finish" },
+  { hebrew: "ס.פ.ק", english: "Clap / Suffice / Provide" },
+  { hebrew: "ס.פ.ר", english: "Tell / Recount / Count" },
+  { hebrew: "ע.ב.ר", english: "Transfer / Pass Over" }
+]},
+{ id: "list_27", title: "רשימה 27", words: [
+  { hebrew: "ע.ז.ב", english: "Abandon" },
+  { hebrew: "ע.ל.ה", english: "Go Up" },
+  { hebrew: "ע.ל.ל", english: "Maltreat / Humiliate / Mock" },
+  { hebrew: "ע.מ.ד", english: "Stand" },
+  { hebrew: "ע.פ.ל", english: "Be Insolent / Defiant" },
+  { hebrew: "ע.צ.ר", english: "Restrain / Prevent" },
+  { hebrew: "ע.ר.כ", english: "Set / Arrange" },
+  { hebrew: "ע.ש.ה", english: "Do / Make" },
+  { hebrew: "פ.ו.צ", english: "Spread Out / Scatter" },
+  { hebrew: "פ.ל.ל", english: "Judge / Contemplate / Pray" },
+  { hebrew: "פ.נ.ה", english: "Clear Out / Turn" },
+  { hebrew: "פ.ע.ל", english: "Act / Affect / Do / Make" },
+  { hebrew: "פ.צ.ה", english: "Open (Mouth)" },
+  { hebrew: "פ.ק.ד", english: "Command / Appoint / Count / Remember" },
+  { hebrew: "פ.ר.ח", english: "Blossom" },
+  { hebrew: "פ.ר.ש", english: "Separate / Clarify" },
+  { hebrew: "פ.ש.ט", english: "Strip Off" },
+  { hebrew: "צ.מ.ד", english: "Join / Attach" }
+]},
+{ id: "list_28", title: "רשימה 28", words: [
+  { hebrew: "צ.ע.ק", english: "Shout / Cry Out" },
+  { hebrew: "צ.י.צ", english: "Peak / Sprout" },
+  { hebrew: "צ.ל.ח", english: "Prosper / Succeed" },
+  { hebrew: "ק.ב.ב", english: "Utter (A Curse)" },
+  { hebrew: "ק.ב.ר", english: "Bury" },
+  { hebrew: "ק.ד.ד", english: "Bow (Head)" },
+  { hebrew: "ק.ה.ל", english: "Assemble / Congregate" },
+  { hebrew: "ק.ו.ם", english: "Rise / Get Up" },
+  { hebrew: "ק.ו.ץ", english: "Loathe / Be Disgusted By" },
+  { hebrew: "ק.ט.ר", english: "Burn Incense" },
+  { hebrew: "ר.א.ה", english: "Appear / See" },
+  { hebrew: "ר.ב.ץ", english: "Lie Down / Crouch" },
+  { hebrew: "ר.ג.ל", english: "Slander / Spy Out" },
+  { hebrew: "ר.ג.ם", english: "Stone" },
+  { hebrew: "ר.ו.ם", english: "Elevate / Be High" },
+  { hebrew: "ר.ו.ע", english: "Blast / Blow / Shout" },
+  { hebrew: "ר.ו.ץ", english: "Run" },
+  { hebrew: "ק.נ.א", english: "Be Zealous / Envy" }
+]},
+{ id: "list_29", title: "רשימה 29", words: [
+  { hebrew: "ק.צ.ף", english: "Be Angry" },
+  { hebrew: "ק.צ.ר", english: "Be Short / Limited / Impatient / Harvest" },
+  { hebrew: "ק.ר.א", english: "Read / Call" },
+  { hebrew: "ק.ר.ב", english: "Come Near / Approach" },
+  { hebrew: "ק.ר.ה", english: "Happen / Meet (By Chance)" },
+  { hebrew: "ק.ר.ע", english: "Split / Rip / Tear" },
+  { hebrew: "ק.ש.ש", english: "Gather" },
+  { hebrew: "ר.ח.ץ", english: "Wash" },
+  { hebrew: "ר.כ.ב", english: "Ride" },
+  { hebrew: "ר.ע.ה", english: "Graze / Tend / Shepherd" },
+  { hebrew: "ר.ע.ע", english: "Be Bad / Wicked" },
+  { hebrew: "ר.ק.ע", english: "Spread Out / Flatten" },
+  { hebrew: "ש.א.ר", english: "Leave Over / Remain" },
+  { hebrew: "ש.ב.ה", english: "Take Captive / Capture" },
+  { hebrew: "ש.ב.ע", english: "Swear" },
+  { hebrew: "ש.ב.ר", english: "Buy Grain / Break" },
+  { hebrew: "ש.ו.ב", english: "Return" },
+  { hebrew: "ש.ו.ט", english: "Rove / Go About" }
+]},
+{ id: "list_30", title: "רשימה 30", words: [
+  { hebrew: "ש.ו.ר", english: "See / Observe" },
+  { hebrew: "ש.ח.ה", english: "Bow" },
+  { hebrew: "ש.ח.ט", english: "Slaughter" },
+  { hebrew: "ש.ט.ח", english: "Spread Out" },
+  { hebrew: "ש.כ.ב", english: "Lie Down" },
+  { hebrew: "ש.כ.כ", english: "Pacify / Soothe" },
+  { hebrew: "ש.כ.מ", english: "Rise Early" },
+  { hebrew: "ש.ט.נ", english: "Oppose / Thwart / Prosecute" },
+  { hebrew: "ש.י.ם", english: "Place / Put" },
+  { hebrew: "ת.ק.ע", english: "Blow (Instrument/Horn) / Thrust / Drive Into" },
+  { hebrew: "ש.ר.ף", english: "Burn" },
+  { hebrew: "ש.ר.ר", english: "Rule / Reign" },
+  { hebrew: "ת.ו.ר", english: "Explore / Scout Out" },
+  { hebrew: "ת.מ.ם", english: "Be Finished / Complete" },
+  { hebrew: "ש.כ.נ", english: "Hover / Settle / Dwell" },
+  { hebrew: "ש.ל.ח", english: "Send" },
+  { hebrew: "ש.ל.ך", english: "Throw / Cast" },
+  { hebrew: "ש.ל.פ", english: "Remove / Draw Out" }
+]},
+{ id: "list_31", title: "רשימה 31", words: [
+  { hebrew: "ש.מ.מ", english: "Be Awestruck / Desolate" },
+  { hebrew: "ש.מ.ע", english: "Listen / Hear" },
+  { hebrew: "ש.מ.ר", english: "Keep / Guard / Watch" },
+  { hebrew: "ש.ק.ה", english: "Give Drink" },
+  { hebrew: "ש.ק.ע", english: "Submerge / Sink" },
+  { hebrew: "ש.ק.פ", english: "Look Out/Over / Observe" },
+  { hebrew: "ש.ר.ת", english: "Wait On / Serve" },
+  { hebrew: "ש.ת.ה", english: "Drink" },
+  { hebrew: "ש.ת.מ", english: "Open" }
+]}
+];
+var GRADE_LABEL = 'Grade 7 · שרשים & מילים';
+var REVIEW_EVERY = 4;
+var REVIEW_SAMPLE = {
+  matching: 12,
+  memory: 16,
+  practice: 30,
+  test: 30
+};
+var state = {
+  screen: 'menu',
+  items: [],
+  current: null,
+  game: null,
+  gs: {}
+};
+var ALL_ENGLISH = [];
+
+/* ---------------- UTIL ---------------- */
+function shuffle(arr) {
+  var a = arr.slice();
+  for (var i = a.length - 1; i > 0; i--) {
+    var j = Math.floor(Math.random() * (i + 1));
+    var _ref = [a[j], a[i]];
+    a[i] = _ref[0];
+    a[j] = _ref[1];
+  }
+  return a;
+}
+function sample(arr, n) {
+  return shuffle(arr).slice(0, n);
+}
+function esc(s) {
+  return String(s).replace(/[&<>"']/g, function (c) {
+    return {
+      '&': '&amp;',
+      '<': '&lt;',
+      '>': '&gt;',
+      '"': '&quot;',
+      "'": '&#39;'
+    }[c];
+  });
+}
+function heb(s) {
+  return "<span class=\"heb\">".concat(esc(s), "</span>");
+}
+function toTop() {
+  try {
+    window.scrollTo(0, 0);
+  } catch (e) {}
+}
+function buildItems() {
+  var items = [];
+  DEFAULT_LISTS.forEach(function (l, i) {
+    var n = i + 1;
+    items.push({
+      type: 'list',
+      num: n,
+      title: l.title,
+      words: l.words
+    });
+    if (n % REVIEW_EVERY === 0 || n === DEFAULT_LISTS.length) {
+      var _ref2;
+      var words = _callSpread((_ref2 = []).concat, _ref2, DEFAULT_LISTS.slice(0, n).map(function (x) {
+        return x.words;
+      }));
+      items.push({
+        type: 'review',
+        upTo: n,
+        title: 'Review: Lists 1–' + n,
+        words: words
+      });
+    }
+  });
+  return items;
+}
+// Every translation a Hebrew word has anywhere in the lists.
+function meaningsOf(hebrew) {
+  var out = [];
+  DEFAULT_LISTS.forEach(function (l) {
+    l.words.forEach(function (w) {
+      if (w.hebrew === hebrew) out.push(w.english);
+    });
+  });
+  return out;
+}
+function buildChoices(word) {
+  var correct = word.english;
+  var alsoRight = meaningsOf(word.hebrew);
+  var others = ALL_ENGLISH.filter(function (e) {
+    return e !== correct && alsoRight.indexOf(e) === -1;
+  });
+  return shuffle([correct].concat(shuffle(others).slice(0, 3)));
+}
+function render() {
+  document.getElementById('app').innerHTML = "<div class=\"bsd\">\u05D1\u05E1\u05F4\u05D3</div>" + screenHTML();
+}
+function screenHTML() {
+  switch (state.screen) {
+    case 'menu':
+      return menuScreen();
+    case 'hub':
+      return hubScreen();
+    case 'flashcards':
+      return flashcardsScreen();
+    case 'matching':
+      return matchingScreen();
+    case 'mc_practice':
+      return mcPracticeScreen();
+    case 'typing':
+      return typingScreen();
+    case 'memory':
+      return memoryScreen();
+    case 'test':
+      return testScreen();
+    default:
+      return '';
+  }
+}
+function topbar(titleHtml, backFn) {
+  return "<header class=\"topbar\">\n    <div>".concat(backFn ? "<button class=\"back-btn\" onclick=\"".concat(backFn, "\">&larr; Back</button>") : '', "</div>\n    <div class=\"who\"></div>\n  </header>\n  ").concat(titleHtml ? "<h2 style=\"margin-bottom:16px;\">".concat(titleHtml, "</h2>") : '');
+}
+
+/* ---------------- MENU ---------------- */
+function menuScreen() {
+  var rows = state.items.map(function (it, i) {
+    if (it.type === 'list') {
+      return "<div class=\"menu-row\">\n        <div class=\"num-dot\">".concat(it.num, "</div>\n        <div class=\"node-info\">\n          <div class=\"node-title\">").concat(heb(it.title), "</div>\n          <div class=\"node-sub\">").concat(it.words.length, " words</div>\n        </div>\n        <button class=\"btn-secondary\" onclick=\"openItem(").concat(i, ")\">Open</button>\n      </div>");
+    }
+    return "<div class=\"menu-row review\">\n      <div class=\"num-dot\">\u2605</div>\n      <div class=\"node-info\">\n        <div class=\"node-title\">".concat(esc(it.title), "</div>\n        <div class=\"node-sub\">All ").concat(it.words.length, " words mixed together</div>\n      </div>\n      <button class=\"btn-gold\" onclick=\"openItem(").concat(i, ")\">Open</button>\n    </div>");
+  }).join('');
+  return "\n  <div class=\"center\" style=\"margin:10px 0 18px;\">\n    <h1>Hebrew Word Trail</h1>\n    <p class=\"muted\" style=\"margin:4px 0 0;\">".concat(esc(GRADE_LABEL), "</p>\n    <p class=\"muted small\" style=\"margin-top:10px;\">Pick any list to practice. After every ").concat(REVIEW_EVERY, " lists there's a gold Review that mixes all the lists so far.</p>\n  </div>\n  <div>").concat(rows, "</div>");
+}
+function openItem(i) {
+  state.current = state.items[i];
+  state.screen = 'hub';
+  render();
+  toTop();
+}
+function backToMenu() {
+  state.screen = 'menu';
+  state.current = null;
+  render();
+  toTop();
+}
+function backToHub() {
+  state.screen = 'hub';
+  state.game = null;
+  render();
+  toTop();
+}
+
+/* ---------------- HUB ---------------- */
+function hubScreen() {
+  var it = state.current;
+  var isReview = it.type === 'review';
+  var title = isReview ? esc(it.title) : heb(it.title);
+  var body = isReview ? "<div class=\"card\"><p style=\"margin:0;\">Practice all <strong>".concat(it.words.length, "</strong> words from Lists 1\u2013").concat(it.upTo, " together. The games and test use a fresh random mix each time you start, so you can keep going as long as you like.</p></div>") : "<div class=\"card\"><table class=\"word-table\">".concat(it.words.map(function (w) {
+    return "<tr><td class=\"heb-cell\">".concat(esc(w.hebrew), "</td><td>").concat(esc(w.english), "</td></tr>");
+  }).join(''), "</table></div>");
+  var testText = isReview ? "A random set of ".concat(Math.min(REVIEW_SAMPLE.test, it.words.length), " words from Lists 1\u2013").concat(it.upTo, ". Take it as many times as you want \u2014 you get a new set each time.") : "Test yourself on this list. Missed words can be retried until you get them all.";
+  return "\n  ".concat(topbar(title, 'backToMenu()'), "\n  ").concat(body, "\n  <div class=\"game-grid\">\n    <button class=\"game-tile\" onclick=\"startGame('flashcards')\"><span class=\"icon\">\uD83D\uDDC2\uFE0F</span>Flashcards</button>\n    <button class=\"game-tile\" onclick=\"startGame('matching')\"><span class=\"icon\">\uD83D\uDD17</span>Matching</button>\n    <button class=\"game-tile\" onclick=\"startGame('mc_practice')\"><span class=\"icon\">\u2705</span>Multiple Choice</button>\n    <button class=\"game-tile\" onclick=\"startGame('typing')\"><span class=\"icon\">\u2328\uFE0F</span>Typing Practice</button>\n    <button class=\"game-tile\" style=\"grid-column:1/3;\" onclick=\"startGame('memory')\"><span class=\"icon\">\uD83E\uDDE0</span>Memory Game</button>\n  </div>\n  <div class=\"test-cta\">\n    <h3>Practice test</h3>\n    <p>").concat(testText, "</p>\n    <button onclick=\"startTest()\">Take the Test</button>\n  </div>");
+}
+function startGame(game) {
+  var it = state.current;
+  var review = it.type === 'review';
+  var all = it.words;
+  state.game = game;
+  if (game === 'flashcards') state.gs = {
+    words: shuffle(all),
+    idx: 0,
+    flipped: false
+  };
+  if (game === 'matching') state.gs = initMatching(review ? sample(all, REVIEW_SAMPLE.matching) : shuffle(all));
+  if (game === 'mc_practice') state.gs = initMc(review ? sample(all, REVIEW_SAMPLE.practice) : shuffle(all));
+  if (game === 'typing') state.gs = {
+    words: review ? sample(all, REVIEW_SAMPLE.practice) : shuffle(all),
+    idx: 0,
+    feedback: null,
+    score: 0,
+    done: false
+  };
+  if (game === 'memory') state.gs = initMemory(review ? sample(all, REVIEW_SAMPLE.memory) : shuffle(all));
+  state.screen = game;
+  render();
+  toTop();
+}
+
+/* ---------------- FLASHCARDS ---------------- */
+function flashcardsScreen() {
+  var gs = state.gs;
+  var w = gs.words[gs.idx];
+  return "\n  ".concat(topbar('Flashcards', 'backToHub()'), "\n  <p class=\"muted small center\">").concat(gs.idx + 1, " / ").concat(gs.words.length, "</p>\n  <div class=\"flip-stage\">\n    <div class=\"flip-card ").concat(gs.flipped ? 'flipped' : '', "\" onclick=\"flipCard()\">\n      <div class=\"flip-face flip-front heb\">").concat(esc(w.hebrew), "</div>\n      <div class=\"flip-face flip-back\">").concat(esc(w.english), "</div>\n    </div>\n  </div>\n  <div class=\"row\" style=\"justify-content:center; margin-top:10px;\">\n    <button class=\"btn-secondary\" onclick=\"prevCard()\">&larr; Prev</button>\n    <button class=\"btn-secondary\" onclick=\"shuffleCards()\">Shuffle</button>\n    <button class=\"btn-secondary\" onclick=\"nextCard()\">Next &rarr;</button>\n  </div>");
+}
+function flipCard() {
+  state.gs.flipped = !state.gs.flipped;
+  render();
+}
+function nextCard() {
+  var g = state.gs;
+  g.idx = (g.idx + 1) % g.words.length;
+  g.flipped = false;
+  render();
+}
+function prevCard() {
+  var g = state.gs;
+  g.idx = (g.idx - 1 + g.words.length) % g.words.length;
+  g.flipped = false;
+  render();
+}
+function shuffleCards() {
+  var g = state.gs;
+  g.words = shuffle(g.words);
+  g.idx = 0;
+  g.flipped = false;
+  render();
+}
+
+/* ---------------- MATCHING ---------------- */
+function initMatching(words) {
+  return {
+    heb: shuffle(words.map(function (w, i) {
+      return {
+        key: i,
+        text: w.hebrew
+      };
+    })),
+    eng: shuffle(words.map(function (w, i) {
+      return {
+        key: i,
+        text: w.english
+      };
+    })),
+    selectedHeb: null,
+    selectedEng: null,
+    matched: new Set(),
+    wrongFlash: null,
+    moves: 0
+  };
+}
+function matchingScreen() {
+  var gs = state.gs;
+  var hebItems = gs.heb.map(function (item) {
+    var cls = gs.matched.has(item.key) ? 'matched' : gs.selectedHeb === item.key ? 'selected' : gs.wrongFlash && gs.wrongFlash.heb === item.key ? 'wrong' : '';
+    return "<div class=\"match-item heb ".concat(cls, "\" onclick=\"pickHeb(").concat(item.key, ")\">").concat(esc(item.text), "</div>");
+  }).join('');
+  var engItems = gs.eng.map(function (item) {
+    var cls = gs.matched.has(item.key) ? 'matched' : gs.selectedEng === item.key ? 'selected' : gs.wrongFlash && gs.wrongFlash.eng === item.key ? 'wrong' : '';
+    return "<div class=\"match-item ".concat(cls, "\" onclick=\"pickEng(").concat(item.key, ")\">").concat(esc(item.text), "</div>");
+  }).join('');
+  var total = gs.heb.length;
+  var doneAll = gs.matched.size === total;
+  return "\n  ".concat(topbar('Matching', 'backToHub()'), "\n  <p class=\"muted small center\">Matched ").concat(gs.matched.size, " / ").concat(total, " &nbsp;\xB7&nbsp; Moves: ").concat(gs.moves, "</p>\n  <div class=\"match-cols\">\n    <div class=\"match-col\">").concat(hebItems, "</div>\n    <div class=\"match-col\">").concat(engItems, "</div>\n  </div>\n  ").concat(doneAll ? "<div class=\"celebrate\"><div class=\"badge\">\uD83C\uDF89</div><p>Great work! All matched.</p>\n    <div class=\"btn-row\"><button class=\"btn-primary\" onclick=\"startGame('matching')\">Play again</button>\n    <button class=\"btn-secondary\" onclick=\"backToHub()\">Back</button></div></div>" : '');
+}
+function pickHeb(key) {
+  var g = state.gs;
+  if (g.matched.has(key)) return;
+  g.selectedHeb = key;
+  g.wrongFlash = null;
+  tryMatch();
+  render();
+}
+function pickEng(key) {
+  var g = state.gs;
+  if (g.matched.has(key)) return;
+  g.selectedEng = key;
+  g.wrongFlash = null;
+  tryMatch();
+  render();
+}
+function tryMatch() {
+  var g = state.gs;
+  if (g.selectedHeb !== null && g.selectedEng !== null) {
+    g.moves++;
+    // Words that share a translation: either copy of it is correct.
+    var picked = g.eng.find(function (e) { return e.key === g.selectedEng; });
+    var own = g.eng.find(function (e) { return e.key === g.selectedHeb; });
+    var hebOf = function (key) {
+      return g.heb.find(function (h) { return h.key === key; }).text;
+    };
+    if (picked !== own && (picked.text === own.text || hebOf(picked.key) === hebOf(own.key))) {
+      own.key = picked.key;
+      picked.key = g.selectedHeb;
+      g.selectedEng = picked.key;
+    }
+    if (g.selectedHeb === g.selectedEng) {
+      g.matched.add(g.selectedHeb);
+      g.selectedHeb = null;
+      g.selectedEng = null;
+    } else {
+      g.wrongFlash = {
+        heb: g.selectedHeb,
+        eng: g.selectedEng
+      };
+      var sh = g.selectedHeb;
+      g.selectedHeb = null;
+      g.selectedEng = null;
+      setTimeout(function () {
+        if (state.gs === g && g.wrongFlash && g.wrongFlash.heb === sh) {
+          g.wrongFlash = null;
+          render();
+        }
+      }, 650);
+    }
+  }
+}
+
+/* ---------------- MULTIPLE CHOICE PRACTICE ---------------- */
+function initMc(words) {
+  return {
+    words: words,
+    idx: 0,
+    choices: buildChoices(words[0]),
+    picked: null,
+    score: 0,
+    done: false
+  };
+}
+function choiceButtons(gs, correct, fn) {
+  return gs.choices.map(function (c, i) {
+    var cls = '';
+    if (gs.picked !== null) {
+      if (c === correct) cls = 'correct';else if (c === gs.picked) cls = 'incorrect';
+    }
+    return "<button class=\"choice-btn ".concat(cls, "\" ").concat(gs.picked !== null ? 'disabled' : '', " onclick=\"").concat(fn, "(").concat(i, ")\">").concat(esc(c), "</button>");
+  }).join('');
+}
+function mcPracticeScreen() {
+  var gs = state.gs;
+  if (gs.done) {
+    return "".concat(topbar('Multiple Choice', 'backToHub()'), "\n    <div class=\"celebrate\"><div class=\"badge\">\u2705</div><p>Score: ").concat(gs.score, " / ").concat(gs.words.length, "</p>\n      <div class=\"btn-row\"><button class=\"btn-primary\" onclick=\"startGame('mc_practice')\">Play again</button>\n      <button class=\"btn-secondary\" onclick=\"backToHub()\">Back</button></div></div>");
+  }
+  var w = gs.words[gs.idx];
+  return "\n  ".concat(topbar('Multiple Choice', 'backToHub()'), "\n  <p class=\"muted small center\">").concat(gs.idx + 1, " / ").concat(gs.words.length, "</p>\n  <div class=\"quiz-prompt\"><div class=\"word\">").concat(esc(w.hebrew), "</div></div>\n  <div class=\"choices\">").concat(choiceButtons(gs, w.english, 'pickMc'), "</div>\n  ").concat(gs.picked !== null ? "<div style=\"margin-top:16px;text-align:center;\"><button class=\"btn-primary\" onclick=\"nextMc()\">Next</button></div>" : '');
+}
+function pickMc(i) {
+  var g = state.gs;
+  if (g.picked !== null) return;
+  g.picked = g.choices[i];
+  if (g.picked === g.words[g.idx].english) g.score++;
+  render();
+}
+function nextMc() {
+  var g = state.gs;
+  if (g.idx + 1 >= g.words.length) {
+    g.done = true;
+    render();
+    return;
+  }
+  g.idx++;
+  g.picked = null;
+  g.choices = buildChoices(g.words[g.idx]);
+  render();
+}
+
+/* ---------------- TYPING ---------------- */
+function typingScreen() {
+  var gs = state.gs;
+  if (gs.done) {
+    return "".concat(topbar('Typing Practice', 'backToHub()'), "\n    <div class=\"celebrate\"><div class=\"badge\">\u2328\uFE0F</div><p>Score: ").concat(gs.score, " / ").concat(gs.words.length, "</p>\n      <div class=\"btn-row\"><button class=\"btn-primary\" onclick=\"startGame('typing')\">Play again</button>\n      <button class=\"btn-secondary\" onclick=\"backToHub()\">Back</button></div></div>");
+  }
+  var w = gs.words[gs.idx];
+  return "\n  ".concat(topbar('Typing Practice', 'backToHub()'), "\n  <p class=\"muted small center\">").concat(gs.idx + 1, " / ").concat(gs.words.length, "</p>\n  <div class=\"quiz-prompt\"><div class=\"word\">").concat(esc(w.hebrew), "</div></div>\n  <div style=\"max-width:340px;margin:0 auto;\">\n    <input type=\"text\" id=\"typeInput\" placeholder=\"Type the translation\u2026\" ").concat(gs.feedback ? 'disabled' : '', "\n      onkeyup=\"if(event.key==='Enter')").concat(gs.feedback ? 'nextTyping()' : 'submitTyping()', "\" autocomplete=\"off\">\n    ").concat(gs.feedback ? "<div class=\"small\" style=\"margin-top:10px;padding:10px;border-radius:8px;background:".concat(gs.feedback.correct ? 'var(--sage-soft)' : '#F6DEDA', ";\">\n        ").concat(gs.feedback.correct ? 'Correct!' : "Not quite \u2014 correct answer: <strong>".concat(esc(w.english), "</strong>"), "\n      </div>") : '', "\n    <button class=\"btn-primary btn-block\" style=\"margin-top:12px;\" onclick=\"").concat(gs.feedback ? 'nextTyping()' : 'submitTyping()', "\">").concat(gs.feedback ? 'Next' : 'Check', "</button>\n  </div>");
+}
+function cleanAnswer(s) {
+  return s.toLowerCase().replace(/[^a-z]+/g, ' ').trim().replace(/^to /, '');
+}
+function submitTyping() {
+  var g = state.gs;
+  var val = cleanAnswer(document.getElementById('typeInput').value);
+  var english = g.words[g.idx].english;
+  // Any one meaning from any list is enough, including one in parentheses; so is the whole answer.
+  var correct = val !== '' && meaningsOf(g.words[g.idx].hebrew).concat(english).reduce(function (all, e) {
+    return all.concat(e, e.split(/[\/()]/));
+  }, []).some(function (v) {
+    return cleanAnswer(v) === val;
+  });
+  g.feedback = {
+    correct: correct
+  };
+  if (correct) g.score++;
+  render();
+  var el = document.getElementById('typeInput');
+  if (el) el.focus();
+}
+function nextTyping() {
+  var g = state.gs;
+  if (g.idx + 1 >= g.words.length) {
+    g.done = true;
+    render();
+    return;
+  }
+  g.idx++;
+  g.feedback = null;
+  render();
+  var el = document.getElementById('typeInput');
+  if (el) el.focus();
+}
+
+/* ---------------- MEMORY ---------------- */
+function initMemory(words) {
+  var batch = words.slice(0, 8);
+  var rest = words.slice(8);
+  var tiles = [];
+  batch.forEach(function (w, i) {
+    tiles.push({
+      pairId: i,
+      type: 'heb',
+      text: w.hebrew
+    });
+    tiles.push({
+      pairId: i,
+      type: 'eng',
+      text: w.english
+    });
+  });
+  tiles = shuffle(tiles).map(function (t, i) {
+    return _extends(_extends({}, t), {}, {
+      id: i,
+      revealed: false,
+      matched: false
+    });
+  });
+  return {
+    tiles: tiles,
+    remaining: rest,
+    firstPick: null,
+    matchedCount: 0,
+    totalPairs: batch.length,
+    lock: false
+  };
+}
+function memoryScreen() {
+  var gs = state.gs;
+  var tilesHTML = gs.tiles.map(function (t) {
+    var cls = t.matched ? 'matched' : t.revealed ? 'revealed ' + (t.type === 'heb' ? 'heb' : '') : '';
+    var content = t.revealed || t.matched ? esc(t.text) : '?';
+    return "<div class=\"tile ".concat(cls, "\" onclick=\"flipTile(").concat(t.id, ")\">").concat(content, "</div>");
+  }).join('');
+  var doneAll = gs.matchedCount === gs.totalPairs;
+  return "\n  ".concat(topbar('Memory Game', 'backToHub()'), "\n  <p class=\"muted small center\">Pairs found: ").concat(gs.matchedCount, " / ").concat(gs.totalPairs, "</p>\n  <div class=\"memory-grid\">").concat(tilesHTML, "</div>\n  ").concat(doneAll ? "<div class=\"celebrate\"><div class=\"badge\">\uD83E\uDDE0</div><p>Nice memory!</p>\n    <div class=\"btn-row\">\n    ".concat(gs.remaining.length > 0 ? "<button class=\"btn-primary\" onclick=\"nextMemoryBatch()\">Next batch</button>" : "<button class=\"btn-primary\" onclick=\"startGame('memory')\">Play again</button>", "\n    <button class=\"btn-secondary\" onclick=\"backToHub()\">Back</button></div></div>") : '');
+}
+function flipTile(id) {
+  var g = state.gs;
+  if (g.lock) return;
+  var tile = g.tiles.find(function (t) {
+    return t.id === id;
+  });
+  if (!tile || tile.revealed || tile.matched) return;
+  tile.revealed = true;
+  if (g.firstPick === null) {
+    g.firstPick = id;
+    render();
+  } else {
+    var first = g.tiles.find(function (t) {
+      return t.id === g.firstPick;
+    });
+    render();
+    // Words that share a translation: either copy of it is correct.
+    if (first.type !== tile.type && first.pairId !== tile.pairId) {
+      var hebTile = first.type === 'heb' ? first : tile;
+      var engTile = first.type === 'heb' ? tile : first;
+      var ownEng = g.tiles.find(function (t) {
+        return t.type === 'eng' && t.pairId === hebTile.pairId;
+      });
+      var otherHeb = g.tiles.find(function (t) {
+        return t.type === 'heb' && t.pairId === engTile.pairId;
+      });
+      if (ownEng.text === engTile.text || otherHeb.text === hebTile.text) {
+        ownEng.pairId = engTile.pairId;
+        engTile.pairId = hebTile.pairId;
+      }
+    }
+    if (first.pairId === tile.pairId && first.type !== tile.type) {
+      first.matched = true;
+      tile.matched = true;
+      g.matchedCount++;
+      g.firstPick = null;
+      render();
+    } else {
+      g.lock = true;
+      setTimeout(function () {
+        first.revealed = false;
+        tile.revealed = false;
+        g.firstPick = null;
+        g.lock = false;
+        if (state.gs === g) render();
+      }, 750);
+    }
+  }
+}
+function nextMemoryBatch() {
+  state.gs = initMemory(state.gs.remaining);
+  render();
+  toTop();
+}
+
+/* ---------------- PRACTICE TEST ---------------- */
+function newTestRound(pool, round) {
+  return {
+    stage: 'question',
+    round: round,
+    queue: pool,
+    total: pool.length,
+    qIdx: 0,
+    misses: [],
+    picked: null,
+    choices: buildChoices(pool[0]),
+    score: 0
+  };
+}
+function startTest() {
+  var it = state.current;
+  var pool = it.type === 'review' ? sample(it.words, REVIEW_SAMPLE.test) : shuffle(it.words);
+  state.gs = newTestRound(pool, 1);
+  state.screen = 'test';
+  render();
+  toTop();
+}
+function testScreen() {
+  var gs = state.gs;
+  if (gs.stage === 'results') {
+    var perfect = gs.misses.length === 0;
+    var missedHtml = perfect ? '' : "<div class=\"missed-list\">".concat(gs.misses.map(function (w) {
+      return "<div><span class=\"heb\" style=\"font-size:18px;\">".concat(esc(w.hebrew), "</span><span>").concat(esc(w.english), "</span></div>");
+    }).join(''), "</div>");
+    return "".concat(topbar('Test results', 'backToHub()'), "\n    <div class=\"celebrate\">\n      <div class=\"badge\">").concat(perfect ? '🏅' : '📝', "</div>\n      <h2>").concat(perfect ? gs.round > 1 ? 'You got them all!' : 'Perfect!' : "".concat(gs.score, " / ").concat(gs.total, " right"), "</h2>\n      <p class=\"muted\">").concat(perfect ? 'Great job.' : 'Here are the ones to look at again:', "</p>\n      ").concat(missedHtml, "\n      <div class=\"btn-row\">\n        ").concat(perfect ? '' : "<button class=\"btn-primary\" onclick=\"retryMissed()\">Retry missed words</button>", "\n        <button class=\"").concat(perfect ? 'btn-primary' : 'btn-secondary', "\" onclick=\"startTest()\">New test</button>\n        <button class=\"btn-secondary\" onclick=\"backToHub()\">Back</button>\n      </div>\n    </div>");
+  }
+  var w = gs.queue[gs.qIdx];
+  var pct = Math.round(gs.qIdx / gs.total * 100);
+  return "\n  ".concat(topbar('Test', 'backToHub()'), "\n  <div class=\"round-tag\">Round ").concat(gs.round).concat(gs.round > 1 ? ' — missed words only' : '', "</div>\n  <div class=\"progress-bar-wrap\"><div class=\"progress-bar-fill\" style=\"width:").concat(pct, "%;\"></div></div>\n  <p class=\"muted small\">").concat(gs.qIdx + 1, " / ").concat(gs.total, "</p>\n  <div class=\"quiz-prompt\"><div class=\"word\">").concat(esc(w.hebrew), "</div></div>\n  <div class=\"choices\">").concat(choiceButtons(gs, w.english, 'pickTest'), "</div>\n  ").concat(gs.picked !== null ? "<div style=\"margin-top:16px;text-align:center;\"><button class=\"btn-primary\" onclick=\"nextTestQ()\">Next</button></div>" : '');
+}
+function pickTest(i) {
+  var g = state.gs;
+  if (g.picked !== null) return;
+  g.picked = g.choices[i];
+  var w = g.queue[g.qIdx];
+  if (g.picked === w.english) g.score++;else g.misses.push(w);
+  render();
+}
+function nextTestQ() {
+  var g = state.gs;
+  if (g.qIdx + 1 >= g.queue.length) {
+    g.stage = 'results';
+    render();
+    toTop();
+    return;
+  }
+  g.qIdx++;
+  g.picked = null;
+  g.choices = buildChoices(g.queue[g.qIdx]);
+  render();
+}
+function retryMissed() {
+  state.gs = newTestRound(shuffle(state.gs.misses), state.gs.round + 1);
+  render();
+  toTop();
+}
+
+/* ---------------- INIT ---------------- */
+ALL_ENGLISH = Array.from(new Set(_callSpread((_ref3 = []).concat, _ref3, DEFAULT_LISTS.map(function (l) {
+  return l.words.map(function (w) {
+    return w.english;
+  });
+}))));
+state.items = buildItems();
+render();
+document.getElementById('app').setAttribute('data-ok','1');
+</script>
+</body>
+</html>
