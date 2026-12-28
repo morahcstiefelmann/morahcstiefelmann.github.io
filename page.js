@@ -7,15 +7,40 @@ const SECTIONS = {
 };
 const sections = SECTIONS[page];
 
-for (const name of sections) {
-  const section = document.createElement("section");
-  if (name) {
-    const heading = document.createElement("h2");
-    heading.textContent = name;
-    section.append(heading);
-  }
+const heading1 = document.querySelector("h1");
+const back = document.querySelector(".back");
+const pageTitle = heading1.textContent;
+const backText = back.textContent, backLink = back.getAttribute("href");
 
-  const games = GAMES.filter(g => g.pages.includes(page) && (!name || g.section === name));
+function gamesIn(name) { return GAMES.filter(g => g.pages.includes(page) && (!name || g.section === name)); }
+
+// The grade page: one button for each topic
+function showTopics() {
+  heading1.textContent = pageTitle;
+  back.textContent = backText;
+  back.href = backLink;
+  list.replaceChildren();
+  sections.forEach((name, i) => {
+    const games = gamesIn(name);
+    const only = games.length === 1 && !games[0].image;
+    const button = document.createElement("a");
+    button.className = "game";
+    button.dir = "ltr";
+    button.textContent = name;
+    button.href = only ? games[0].file : "#" + (i + 1);
+    list.append(button);
+  });
+}
+
+function showSection(name) {
+  list.replaceChildren();
+  if (name) {
+    heading1.textContent = name;
+    back.textContent = "Back to " + pageTitle;
+    back.href = "#";
+  }
+  const section = document.createElement("section");
+  const games = gamesIn(name);
   if (games.length === 0) {
     const empty = document.createElement("p");
     empty.className = "empty";
@@ -53,3 +78,13 @@ for (const name of sections) {
   if (grid.children.length) section.append(grid);
   list.append(section);
 }
+
+function show() {
+  const name = sections[Number(location.hash.slice(1)) - 1];
+  if (sections[0] === null) showSection(null);
+  else if (name) showSection(name);
+  else showTopics();
+  window.scrollTo(0, 0);
+}
+window.addEventListener("hashchange", show);
+show();
