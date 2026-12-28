@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Escape the Dark: A Chanukah Escape Room</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Segoe UI",Arial,sans-serif;background-color:#0b1440;background-image:linear-gradient(#0b1440,#1d2b6b);color:#fff;min-height:100vh}
+  .wrap{max-width:820px;margin:0 auto;padding:18px}
+  h1{text-align:center;color:#ffd54a;margin:6px 0 2px;font-size:30px}
+  .sub{text-align:center;color:#cfd8ff;margin:0 0 14px}
+  .bag{display:flex;justify-content:center;gap:6px;flex-wrap:wrap;margin:10px 0 16px}
+  .slot{width:38px;height:44px;border:2px dashed #6f7fd6;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:bold;color:#ffd54a}
+  .slot.full{border-style:solid;border-color:#ffd54a;background:#2a3a8a}
+  .doors{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px}
+  .door{background:#2a3a8a;border:3px solid #4d5fc2;border-radius:16px;padding:14px 8px;text-align:center;cursor:pointer;transition:.15s}
+  .door:hover{transform:translateY(-3px);border-color:#ffd54a}
+  .door .ic{font-size:40px}
+  .door .t{font-weight:bold;margin-top:6px}
+  .door.done{background:#1f6b45;border-color:#5fe39b}
+  .door.locked{opacity:.5;cursor:not-allowed}
+  .door.final{grid-column:1/-1;background:#6b4a10;border-color:#ffd54a}
+  .room{background:#17215a;border:3px solid #4d5fc2;border-radius:18px;padding:16px}
+  .top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+  .room h2{margin:0;color:#ffd54a}
+  .ins{color:#e3e8ff;font-size:17px;margin:10px 0}
+  button{font-family:inherit;font-size:16px;border:none;border-radius:10px;padding:9px 14px;cursor:pointer;background:#ffd54a;color:#1b1b1b;font-weight:bold}
+  button.ghost{background:#33429a;color:#fff}
+  .hint{display:none;background:#33429a;border-radius:10px;padding:10px;margin:8px 0;color:#fff3c4}
+  .area{display:flex;flex-direction:column;align-items:center;gap:12px;margin-top:10px}
+  .msg{min-height:24px;font-weight:bold;color:#ffb3b3;text-align:center}
+  .grid{display:grid;gap:3px}
+  .cell{width:36px;height:36px;display:flex;align-items:center;justify-content:center;font-size:24px;border-radius:6px}
+  .wall{background:#3b2a12}
+  .path{background:#2c3f99}
+  .pad{display:grid;grid-template-columns:repeat(3,56px);gap:6px}
+  .pad button{height:50px;font-size:22px}
+  .emo{font-size:30px;width:46px;height:46px;background:#2c3f99;border-radius:8px;display:flex;align-items:center;justify-content:center;cursor:pointer;user-select:none}
+  .emo:hover{background:#3b52c4}
+  .shake{animation:sh .35s}
+  @keyframes sh{0%,100%{transform:translateX(0)}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+  .big{font-size:44px;padding:14px 18px;background:#2c3f99;border-radius:14px;cursor:pointer;user-select:none;position:relative}
+  .big .n{position:absolute;top:2px;right:6px;font-size:16px;color:#ffd54a}
+  .row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:center}
+  table.gem{border-collapse:collapse}
+  table.gem td{border:1px solid #6f7fd6;padding:5px 8px;text-align:center;font-size:18px}
+  table.gem td.h{font-size:24px;color:#ffd54a}
+  input.num{font-size:26px;width:140px;text-align:center;border-radius:10px;border:none;padding:8px}
+  .card{width:76px;height:84px;border-radius:12px;background:#ffd54a;display:flex;align-items:center;justify-content:center;font-size:38px;cursor:pointer;user-select:none}
+  .card.up,.card.got{background:#fff}
+  .card.got{opacity:.55}
+  .card .f{display:none}.card.up .f,.card.got .f{display:block}
+  .sim{width:110px;height:110px;border-radius:22px;font-size:54px;color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;opacity:.55;user-select:none}
+  .sim.on{opacity:1;transform:scale(1.08);box-shadow:0 0 25px #fff}
+  .menorah{display:flex;align-items:flex-end;gap:8px;background:#0f1640;padding:18px;border-radius:14px}
+  .cand{width:34px;display:flex;flex-direction:column;align-items:center;cursor:pointer}
+  .flame{font-size:26px;height:34px;visibility:hidden}
+  .cand.lit .flame{visibility:visible}
+  .stick{width:18px;height:70px;background:#e8e2ff;border-radius:4px}
+  .cand.sh .stick{height:100px;background:#ffd54a}
+  .tile{font-size:26px;font-weight:bold;width:46px;height:52px;background:#ffd54a;color:#222;border-radius:10px;display:flex;align-items:center;justify-content:center;cursor:pointer}
+  .tile.used{opacity:.25;cursor:default}
+  .ans{display:flex;gap:6px;min-height:56px}
+  .ans .tile{background:#fff}
+  .ov{position:fixed;inset:0;background:rgba(0,0,0,.7);display:flex;align-items:center;justify-content:center;z-index:9}
+  .ovb{background:#17215a;border:4px solid #ffd54a;border-radius:20px;padding:24px;text-align:center;max-width:380px}
+  .ovb .L{font-size:70px;color:#ffd54a;font-weight:bold}
+  .win{text-align:center;padding:30px}
+  .win .heb{font-size:40px;color:#ffd54a;direction:rtl}
+  .foot{text-align:center;margin-top:18px}
+  .prog{display:flex;justify-content:center;margin:8px 0 4px}
+  .prog .menorah{padding:10px 16px}
+  .fog{background:#070b24}
+  .seen{background:#22327a}
+  .cell.sm{width:28px;height:28px;font-size:18px;border-radius:4px}
+  .stat{color:#cfd8ff;font-weight:bold}
+  @media (max-width:440px){.menorah{gap:3px;padding:10px 8px}.cand{width:28px}.stick{width:14px}.flame{font-size:20px}.wrap{padding:10px}.foot button{min-height:44px}.cell.sm{width:20px;height:20px;font-size:13px}.grid[style*='repeat(15']{grid-template-columns:repeat(15,20px)!important}.grid[style*='repeat(9'] .emo{width:32px!important;height:32px!important;font-size:20px!important}.grid[style*='repeat(9']{grid-template-columns:repeat(9,32px)!important}}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<script>
+(function(){
+var app=document.getElementById('app');
+var cleanup=null;
+var WORD="MIRACLES";
+var done={};
+try{done=JSON.parse(localStorage.getItem('chanukahEscape'))||{}}catch(e){}
+function save(){try{localStorage.setItem('chanukahEscape',JSON.stringify(done))}catch(e){}}
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
+var MEN='<svg viewBox="0 0 100 100" width="1.1em" height="1.1em" style="vertical-align:-0.15em"><path d="M50 18V88M32 90H68M50 66L10 28M50 66L20 28M50 66L30 28M50 66L40 28M50 66L60 28M50 66L70 28M50 66L80 28M50 66L90 28M6 28H94" fill="none" stroke="#f5c542" stroke-width="4" stroke-linecap="round"/><g fill="#ff9d2e"><ellipse cx="50" cy="9" rx="4" ry="7"/><ellipse cx="10" cy="20" rx="3.5" ry="6"/><ellipse cx="20" cy="20" rx="3.5" ry="6"/><ellipse cx="30" cy="20" rx="3.5" ry="6"/><ellipse cx="40" cy="20" rx="3.5" ry="6"/><ellipse cx="60" cy="20" rx="3.5" ry="6"/><ellipse cx="70" cy="20" rx="3.5" ry="6"/><ellipse cx="80" cy="20" rx="3.5" ry="6"/><ellipse cx="90" cy="20" rx="3.5" ry="6"/></g></svg>';
+function h(tag,cls,html){var e=document.createElement(tag);if(cls)e.className=cls;if(html!=null)e.innerHTML=html;return e}
+function shake(e){e.classList.remove('shake');void e.offsetWidth;e.classList.add('shake')}
+
+var rooms=[
+{id:'maze',icon:'🌀',title:'The Dark Maze',letter:'M',
+ ins:'The lights are out and you can only see a little around you. Guide the 🕯️ to the menorah in the far corner. Use the arrow keys or the buttons.',
+ hint:'Paths you have already walked stay lit. If you hit a dead end, go back to the last place you had a choice.',
+ play:function(a,win){
+  var M=['###############','#S#...........#','#.###.#######.#','#...#.......#.#','###.#.#######.#','#.#.#.#...#...#','#.#.###.#.#.#.#','#.#.....#...#.#','#.###########.#','#...........#.#','#.#########.#.#','#.#...#.....#.#','#.###.#.#####.#','#.....#......E#','###############'];
+  var n=15,r=1,c=1,seen={},g=h('div','grid');g.style.gridTemplateColumns='repeat(15,28px)';g.style.gap='2px';
+  function look(){for(var i=-2;i<=2;i++)for(var j=-2;j<=2;j++)seen[(r+i)+','+(c+j)]=1}
+  function draw(){look();g.innerHTML='';for(var i=0;i<n;i++)for(var j=0;j<n;j++){var ch=M[i][j],near=Math.abs(i-r)<=2&&Math.abs(j-c)<=2,cls;
+    if(ch=='E')cls='path';else if(near)cls=(ch=='#'?'wall':'path');else if(seen[i+','+j])cls=(ch=='#'?'wall':'seen');else cls='fog';
+    var d=h('div','cell sm '+cls);if(i==r&&j==c)d.textContent='🕯️';else if(ch=='E')d.innerHTML=MEN;g.appendChild(d)}}
+  function mv(dr,dc){var nr=r+dr,nc=c+dc;if(M[nr][nc]=='#')return;r=nr;c=nc;draw();if(M[r][c]=='E')setTimeout(win,250)}
+  draw();a.appendChild(g);
+  var p=h('div','pad');[['',0,0],['⬆️',-1,0],['',0,0],['⬅️',0,-1],['⬇️',1,0],['➡️',0,1]].forEach(function(b){if(!b[0]){p.appendChild(h('div'));return}var bt=h('button','ghost',b[0]);bt.onclick=function(){mv(b[1],b[2])};p.appendChild(bt)});a.appendChild(p);
+  function k(e){var m={ArrowUp:[-1,0],ArrowDown:[1,0],ArrowLeft:[0,-1],ArrowRight:[0,1]}[e.key];if(m){e.preventDefault();mv(m[0],m[1])}}
+  document.addEventListener('keydown',k);return function(){document.removeEventListener('keydown',k)};
+ }},
+{id:'odd',icon:'🔍',title:'Find the Odd One',letter:'I',
+ ins:'Somewhere in each grid, one picture is slightly different. Find it in all four rounds. Every wrong tap adds 3 seconds to your time.',
+ hint:'Scan one row at a time. Look at the details: the time on a clock, the eyes on a face, the size of a shape.',
+ play:function(a,win){
+  var R=[['⭐','🌟'],['🕗','🕘'],['😐','😑'],['🔶','🔸']],k=0,pen=0,t0=Date.now(),info=h('div','stat'),g=h('div','grid');g.style.gridTemplateColumns='repeat(9,38px)';
+  a.appendChild(info);a.appendChild(g);
+  function go(){info.textContent='Round '+(k+1)+' of 4';g.innerHTML='';var odd=Math.floor(Math.random()*81);for(var i=0;i<81;i++){(function(i){var d=h('div','emo',i==odd?R[k][1]:R[k][0]);d.style.width=d.style.height='38px';d.style.fontSize='24px';d.onclick=function(){if(i==odd){k++;if(k==4){var sec=Math.round((Date.now()-t0)/1000)+pen;g.innerHTML='';info.textContent='Your time: '+sec+' seconds. Can anyone beat it?';setTimeout(win,1600)}else go()}else{pen+=3;shake(g)}};g.appendChild(d)})(i)}}
+  go();
+ }},
+{id:'sort',icon:'📏',title:'Smallest to Biggest',letter:'R',
+ ins:'Think about how big each of these is in REAL life. Tap them in order from the smallest to the biggest. One wrong tap and you start over.',
+ hint:'The tricky ones: a germ is too small to see, and a blue whale is longer than a bus.',
+ play:function(a,win){
+  var items=[['🦠',1],['🐜',2],['🪙',3],['🍩',4],['📱',5],['🐈',6],['🚌',7],['🐋',8],['🏢',9]],next=0,row=h('div','row'),msg=h('div','msg');
+  shuffle(items.slice()).forEach(function(x){var b=h('div','big',x[0]);b.onclick=function(){if(b.dataset.n)return;if(x[1]==items[next][1]){next++;b.dataset.n=1;b.appendChild(h('span','n',next));b.style.background='#1f6b45';if(next==items.length)setTimeout(win,300)}else{msg.textContent='Not in order. Start again.';shake(row);next=0;[].forEach.call(row.children,function(c){delete c.dataset.n;c.style.background='';var n=c.querySelector('.n');if(n)n.remove()})}};row.appendChild(b)});
+  a.appendChild(row);a.appendChild(msg);
+ }},
+{id:'gem',icon:'🔢',title:'Dreidel Numbers',letter:'A',
+ ins:'Every Hebrew letter has a number (gematria). Use the chart to find the gematria of the word חנוכה',
+ hint:'Break it into letters: ח, נ, ו, כ, ה. Find each one in the chart and add them up.',
+ play:function(a,win){
+  var L='אבגדהוזחטיכלמנסעפצקרשת'.split(''),V=[1,2,3,4,5,6,7,8,9,10,20,30,40,50,60,70,80,90,100,200,300,400];
+  var t=h('table','gem');for(var r=0;r<2;r++){var tr1=h('tr'),tr2=h('tr');for(var i=r*11;i<r*11+11;i++){tr1.appendChild(h('td','h',L[i]));tr2.appendChild(h('td','',V[i]))}t.appendChild(tr1);t.appendChild(tr2)}
+  a.appendChild(t);a.appendChild(h('div','','<span style="font-size:56px">חנוכה</span>'));
+  numCheck(a,89,win);
+ }},
+{id:'mem',icon:'🃏',title:'Memory Match',letter:'C',
+ ins:'Flip two cards at a time and find all 8 pairs. Try to finish in 20 moves or fewer!',
+ hint:'Work in sections. Flip cards in one corner first so you remember where things are.',
+ play:function(a,win){
+  var P=[MEN,'🍩','🥔','🪙','🧀','🎁','🔥','📜'],deck=shuffle(P.concat(P)),row=h('div','row'),open=[],got=0,moves=0,lock=false,st=h('div','stat','Moves: 0');row.style.maxWidth='360px';a.appendChild(st);
+  deck.forEach(function(x){var c=h('div','card','<span class="f">'+x+'</span>');c.onclick=function(){if(lock||c.classList.contains('up')||c.classList.contains('got'))return;c.classList.add('up');open.push([c,x]);if(open.length==2){lock=true;moves++;st.textContent='Moves: '+moves;var o=open;open=[];if(o[0][1]==o[1][1]){setTimeout(function(){o[0][0].classList.add('got');o[1][0].classList.add('got');lock=false;got++;if(got==8)setTimeout(win,300)},350)}else setTimeout(function(){o[0][0].classList.remove('up');o[1][0].classList.remove('up');lock=false},800)}};row.appendChild(c)});
+  a.appendChild(row);
+ }},
+{id:'simon',icon:'🎨',title:'Copy the Dreidel',letter:'L',
+ ins:'Press WATCH. Seven dreidel letters will flash in a pattern. Tap them back in exactly the same order.',
+ hint:'Say the letters out loud as they flash, or write them down. Seven is a lot to hold in your head!',
+ play:function(a,win){
+  var cols=['#d84343','#3d9b4a','#3a6fd8','#c99a12'],lets=['נ','ג','ה','ש'],seq=[],pos=0,busy=true,btns=[],row=h('div','row'),msg=h('div','msg');
+  for(var i=0;i<7;i++)seq.push(Math.floor(Math.random()*4));
+  lets.forEach(function(l,i){var b=h('div','sim',l);b.style.background=cols[i];b.onclick=function(){if(busy)return;flash(i);if(i==seq[pos]){pos++;if(pos==seq.length){busy=true;msg.style.color='#5fe39b';msg.textContent='Perfect!';setTimeout(win,500)}}else{pos=0;busy=true;msg.style.color='';msg.textContent='Not quite. Press WATCH to see it again.'}};btns.push(b);row.appendChild(b)});
+  function flash(i){btns[i].classList.add('on');setTimeout(function(){btns[i].classList.remove('on')},350)}
+  var w=h('button','','WATCH');w.onclick=function(){busy=true;pos=0;msg.textContent='';var k=0;var iv=setInterval(function(){if(k>=seq.length){clearInterval(iv);busy=false;msg.style.color='#cfd8ff';msg.textContent='Your turn!';return}flash(seq[k]);k++},700)};
+  a.appendChild(w);a.appendChild(row);a.appendChild(msg);
+ }},
+{id:'light',icon:MEN,title:'Light the Menorah',letter:'E',
+ ins:'Light all 8 candles! But careful: tapping a candle also flips the candles right next to it.',
+ hint:'It can be done in just 3 taps. Every candle needs to be flipped an odd number of times, so try taps that do not overlap.',
+ play:function(a,win){
+  var s=[0,0,0,0,0,0,0,0],m=h('div','menorah');
+  function draw(){m.innerHTML='';for(var i=0;i<9;i++){if(i==4){var sh=h('div','cand sh lit','<div class="flame">🔥</div><div class="stick"></div>');m.appendChild(sh);continue}(function(idx){var c=h('div','cand'+(s[idx]?' lit':''),'<div class="flame">🔥</div><div class="stick"></div>');c.onclick=function(){[idx-1,idx,idx+1].forEach(function(j){if(j>=0&&j<8)s[j]=1-s[j]});draw();if(s.every(function(x){return x}))setTimeout(win,400)};m.appendChild(c)})(i<4?i:i-1)}}
+  draw();a.appendChild(m);var rs=h('button','ghost','Start over');rs.onclick=function(){s=[0,0,0,0,0,0,0,0];draw()};a.appendChild(rs);
+ }},
+{id:'scale',icon:'🧩',title:'Slide the Letters',letter:'S',
+ ins:'Slide the tiles into the empty space until they spell חנוכה שמח, just like the picture. Read it from right to left, starting at the top right.',
+ hint:'Fix the top row first and leave it alone. Then do the middle row. The last two tiles go in together at the end.',
+ play:function(a,win){
+  var G=['ח','נ','ו','כ','ה','ש','מ','ח',''],T=G.slice(),e=8,last=-1;
+  function nb(i){var r=Math.floor(i/3),c=i%3,o=[];if(r>0)o.push(i-3);if(r<2)o.push(i+3);if(c>0)o.push(i-1);if(c<2)o.push(i+1);return o}
+  function solved(){for(var i=0;i<9;i++)if(T[i]!=G[i])return false;return true}
+  do{for(var k=0;k<60;k++){var o=nb(e).filter(function(x){return x!=last});var j=o[Math.floor(Math.random()*o.length)];T[e]=T[j];T[j]='';last=e;e=j}}while(solved());
+  var goal=h('div','grid');goal.style.cssText='grid-template-columns:repeat(3,30px);direction:rtl;margin:0 auto 12px;width:max-content';
+  G.forEach(function(x){var d=h('div','emo',x);d.style.cssText='width:30px;height:30px;font-size:18px;cursor:default;background:'+(x?'#1f6b45':'transparent');goal.appendChild(d)});
+  a.appendChild(h('div','stat','Goal:'));a.appendChild(goal);
+  var g=h('div','grid'),mv=0,st=h('div','stat','Moves: 0');g.style.cssText='grid-template-columns:repeat(3,72px);direction:rtl;margin:0 auto;width:max-content';
+  function draw(){g.innerHTML='';T.forEach(function(x,i){var d=h('div','emo',x);d.style.cssText='width:72px;height:72px;font-size:40px;background:'+(x?'#ffd54a;color:#0b1440':'transparent;cursor:default');d.onclick=function(){if(nb(i).indexOf(e)<0)return;T[e]=T[i];T[i]='';e=i;mv++;st.textContent='Moves: '+mv;draw();if(solved())setTimeout(win,300)};g.appendChild(d)})}
+  draw();a.appendChild(g);a.appendChild(st);
+ }},
+];
+
+function numCheck(a,ans,win){
+  var row=h('div','row'),inp=h('input','num');inp.type='number';inp.inputMode='numeric';var b=h('button','','Check'),msg=h('div','msg');
+  function chk(){if(parseInt(inp.value,10)===ans)win();else{msg.textContent='Not yet. Try again!';shake(inp)}}
+  b.onclick=chk;inp.onkeydown=function(e){if(e.key=='Enter')chk()};
+  row.appendChild(inp);row.appendChild(b);a.appendChild(row);a.appendChild(msg);
+}
+
+function progress(n){var w=h('div','prog'),m=h('div','menorah');for(var i=0;i<9;i++){var lit=(i==4)||((i<4?i:i-1)>=8-n);var c=h('div','cand'+(i==4?' sh':'')+(lit?' lit':''),'<div class="flame">🔥</div><div class="stick"></div>');c.style.cursor='default';m.appendChild(c)}w.appendChild(m);return w}
+function count(){return rooms.filter(function(r){return done[r.id]}).length}
+
+function map(){
+  if(cleanup){cleanup();cleanup=null}
+  app.innerHTML='';
+  app.appendChild(h('h1','',MEN+' Escape the Dark'));
+  app.appendChild(h('p','sub','The lights have gone out! Every room you solve lights one more candle and gives you a letter. Light all 8, then use the letters to open the last door.'));
+  app.appendChild(progress(count()));
+  var bag=h('div','bag');rooms.forEach(function(r){bag.appendChild(h('div','slot'+(done[r.id]?' full':''),done[r.id]?r.letter:''))});app.appendChild(bag);
+  var d=h('div','doors');
+  rooms.forEach(function(r,i){var x=h('div','door'+(done[r.id]?' done':''),'<div class="ic">'+(done[r.id]?'✅':r.icon)+'</div><div class="t">Room '+(i+1)+': '+r.title+'</div>');x.onclick=function(){room(r,i)};d.appendChild(x)});
+  var ready=count()==rooms.length,f=h('div','door final'+(ready?'':' locked'),'<div class="ic">'+(ready?'🚪':'🔒')+'</div><div class="t">The Last Door'+(ready?'':' (find all 8 letters first)')+'</div>');
+  f.onclick=function(){if(ready)finalRoom()};d.appendChild(f);app.appendChild(d);
+  var ft=h('div','foot'),rs=h('button','ghost','Reset game');rs.onclick=function(){if(rs.dataset.sure){done={};save();map()}else{rs.dataset.sure=1;rs.textContent='Tap again to reset everything'}};ft.appendChild(rs);app.appendChild(ft);
+}
+
+function room(r,i){
+  app.innerHTML='';var box=h('div','room'),top=h('div','top');
+  top.appendChild(h('h2','',r.icon+' Room '+(i+1)+': '+r.title));var back=h('button','ghost','⬅ Map');back.onclick=map;top.appendChild(back);box.appendChild(top);
+  box.appendChild(h('div','ins',r.ins));
+  var hb=h('button','ghost','💡 Hint'),ht=h('div','hint',r.hint);hb.onclick=function(){ht.style.display='block'};box.appendChild(hb);box.appendChild(ht);
+  var a=h('div','area');box.appendChild(a);app.appendChild(box);
+  cleanup=r.play(a,function(){if(cleanup){cleanup();cleanup=null}done[r.id]=true;save();
+    var ov=h('div','ov'),b=h('div','ovb','<div style="font-size:20px">🎉 Room solved! Candle '+count()+' is lit.</div>'+progress(count()).outerHTML+'<div>Your letter:</div><div class="L">'+r.letter+'</div>');var ok=h('button','','Back to the map');ok.onclick=function(){ov.remove();map()};b.appendChild(ok);ov.appendChild(b);document.body.appendChild(ov);
+  })||null;
+}
+
+function finalRoom(){
+  app.innerHTML='';var box=h('div','room'),top=h('div','top');
+  top.appendChild(h('h2','','🚪 The Last Door'));var back=h('button','ghost','⬅ Map');back.onclick=map;top.appendChild(back);box.appendChild(top);
+  box.appendChild(h('div','ins','Tap your 8 letters in the right order to spell the secret word. Clue: what happened with the little jar of oil?'));
+  var a=h('div','area'),ans=h('div','ans'),row=h('div','row'),msg=h('div','msg'),picked=[];
+  var letters=shuffle(WORD.split('').map(function(l,i){return {l:l,i:i}}));
+  letters.forEach(function(o){var t=h('div','tile',o.l);t.onclick=function(){if(t.classList.contains('used'))return;t.classList.add('used');picked.push(t);ans.appendChild(h('div','tile',o.l));if(picked.length==8){var w=[].map.call(ans.children,function(c){return c.textContent}).join('');if(w==WORD)setTimeout(victory,400);else{msg.textContent='That is not the word. Try again!';shake(ans)}}};row.appendChild(t)});
+  var clr=h('button','ghost','Clear');clr.onclick=function(){picked.forEach(function(t){t.classList.remove('used')});picked=[];ans.innerHTML='';msg.textContent=''};
+  a.appendChild(ans);a.appendChild(row);a.appendChild(clr);a.appendChild(msg);box.appendChild(a);app.appendChild(box);
+}
+
+function victory(){
+  app.innerHTML='';var w=h('div','room win');
+  w.innerHTML='<div style="font-size:80px">'+MEN+'</div><h1>You escaped the dark!</h1><div class="heb">נס גדול היה שם</div><p style="font-size:20px">A great miracle happened there. Chanukah sameach!</p>';
+  var b=h('button','','Back to the map');b.onclick=map;w.appendChild(b);app.appendChild(w);
+}
+
+map();
+})();
+</script>
+</body>
+</html>

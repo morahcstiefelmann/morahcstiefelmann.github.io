@@ -22,13 +22,34 @@ for (const name of sections) {
     empty.textContent = "Coming soon!";
     section.append(empty);
   }
+  const grid = document.createElement("div");
+  grid.className = "pictures";
   for (const g of games) {
-    const link = document.createElement("a");
-    link.className = "game";
-    link.href = g.file;
-    link.dir = /[a-z]/i.test(g.title) ? "ltr" : "rtl";
-    link.textContent = g.title;
-    section.append(link);
+    const button = document.createElement(g.file ? "a" : "div");
+    if (g.file) button.href = g.file;
+    if (g.review) {
+      button.className = "review";
+      button.textContent = "⭐ " + g.title;
+      grid.append(button);
+    } else if (g.image) {
+      button.className = g.file ? "picture" : "picture soon";
+      const img = document.createElement("img");
+      img.src = g.image;
+      img.alt = g.title;
+      button.append(img);
+      if (!g.file) {
+        const note = document.createElement("span");
+        note.textContent = "Coming soon!";
+        button.append(note);
+      }
+      grid.append(button);
+    } else {
+      button.className = "game";
+      button.dir = /[a-z]/i.test(g.title) ? "ltr" : "rtl";
+      button.textContent = g.title;
+      section.append(button);
+    }
   }
+  if (grid.children.length) section.append(grid);
   list.append(section);
 }
