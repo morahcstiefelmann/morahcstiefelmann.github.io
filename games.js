@@ -53,4 +53,5 @@ const GAMES = [
   { pages: ["7"], section: "Skill List", title: "Review: Skills 11–20", file: "grade7-review-11-20.html", review: true },
   { pages: ["6", "7"], section: "Pesukim", title: "Find the Stops", image: "find-the-stops.jpg", file: "find-the-stops.html" },
   { pages: ["6", "7"], section: "Pesukim", title: "Divide the Perek", image: "divide-the-perek.jpg", file: "divide-the-perek.html" },
+  { pages: ["6", "7"], section: "Pesukim", title: "על מי נאמר", image: "who-is-it-about.jpg", file: "who-is-it-about.html" },
 ];
