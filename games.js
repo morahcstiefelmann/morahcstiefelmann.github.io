@@ -51,6 +51,5 @@ const GAMES = [
   { pages: ["7"], section: "Skill List", title: "Skill 19", image: "skill19.jpg", file: "skill19.html" },
   { pages: ["7"], section: "Skill List", title: "Skill 20", image: "skill20.jpg", file: "skill20.html" },
   { pages: ["7"], section: "Skill List", title: "Review: Skills 11–20", file: "grade7-review-11-20.html", review: true },
-  { pages: ["6"], section: "Pesukim", title: "Shemos Perek 16", image: "perek-shemos-16.jpg", file: "perek-shemos-16.html" },
-  { pages: ["7"], section: "Pesukim", title: "Bamidbar Perek 9", image: "perek-bamidbar-9.jpg", file: "perek-bamidbar-9.html" },
+  { pages: ["6", "7"], section: "Pesukim", title: "Find the Stops", image: "find-the-stops.jpg", file: "find-the-stops.html" },
 ];
