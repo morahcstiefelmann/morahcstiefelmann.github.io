@@ -28,7 +28,7 @@ const GAMES = [
   { pages: ["fun"], title: "Escape Game: Skills 1–15", image: "escape-from-mitzrayim.jpg", file: "escape-from-mitzrayim.html" },
   { pages: ["fun"], title: "חנוכה Game", image: "chanukah-game.jpg", file: "chanukah-game.html" },
   { pages: ["7"], section: "רש״י", title: "Every Word Has a Job", image: "every-word-has-a-job-7.jpg", file: "every-word-has-a-job-7.html" },
-  { pages: ["6", "7"], section: "רש״י", title: "מילות רש״י", image: "rashi-words.jpg", file: "rashi-words.html" },
+  { pages: ["6", "7"], section: "רש״י", title: "רש״י Words", image: "rashi-words.jpg", file: "rashi-words.html" },
   { pages: ["7"], section: "Skill List", title: "Skill 1", image: "skill1.jpg", file: "skill1.html" },
   { pages: ["7"], section: "Skill List", title: "Skill 2", image: "skill2.jpg", file: "skill2.html" },
   { pages: ["7"], section: "Skill List", title: "Skill 3", image: "skill3.jpg", file: "skill3.html" },
