@@ -373,7 +373,7 @@ bdi.he .rt{font-size:1em}
     <button class="mode m-root" type="button" data-go="line"><span class="emoji" aria-hidden="true">⏱️</span><span class="mt">Time Line</span><span class="md">Same <bdi class="he" lang="he">שֹׁרֶשׁ</bdi>, different time</span></button>
     <button class="mode m-mean" type="button" data-go="tr"><span class="emoji" aria-hidden="true">💡</span><span class="mt">Translate It</span><span class="md">Hebrew ↔ English, both ways</span></button>
     <button class="mode m-word" type="button" data-go="clue"><span class="emoji" aria-hidden="true">📅</span><span class="mt">Yesterday, Now, Tomorrow</span><span class="md">Finish the sentence</span></button>
-    <button class="mode m-pasuk2" type="button" data-go="pasuk"><span class="emoji" aria-hidden="true">🔍</span><span class="mt">Find in the Pasuk</span><span class="md">Tap the word that fits</span></button>
+    <button class="mode m-pasuk2" type="button" data-go="pasuk"><span class="emoji" aria-hidden="true">🔍</span><span class="mt">Find in the פסוק</span><span class="md">Tap the word that fits</span></button>
     <button class="mode m-fix" type="button" data-go="root"><span class="emoji" aria-hidden="true">🌱</span><span class="mt">What's the Root?</span><span class="md">Find the <bdi class="he" lang="he">שֹׁרֶשׁ</bdi></span></button>
     <button class="mode m-speed" type="button" data-go="speed"><span class="emoji" aria-hidden="true">⚡</span><span class="mt">Speed Round</span><span class="md">60 seconds. Go!</span></button>
   </div>
@@ -598,7 +598,7 @@ bdi.he .rt{font-size:1em}
   function qTr(x, speed) { return mc("tr", "What does this word mean?", esc(x.w), true, eng([x.g].concat(near(x).map(g_))), x.g, { gloss: x.s, explain: why(x), review: rv(x), speed: speed }); }
   function qHeb(x) { return mc("tr", "Which word means…", esc(x.g), false, hebs([x.w].concat(near(x).map(w_))), x.w, { gloss: x.s, explain: why(x), review: rv(x) }); }
   function qLine(x) { var r = fam(x); return mc("line", "The שֹׁרֶשׁ is " + x.r + " (" + RM[x.r] + "). Which word is " + T[x.t].l + "?", T[x.t].emo + " " + esc(T[x.t].when), false, hebs([x.w].concat(near(x).slice(0, 2).map(w_))), x.w, { grid: "three", explain: why(x), review: rv(x) }); }
-  var NAMES = { he: "Moshe", she: "Rivkah", they: "the children", I: "I", we: "we", theyf: "the girls" };
+  var NAMES = { he: "משה", she: "רבקה", they: "the children", I: "I", we: "we", theyf: "the girls" };
   function qClue(x) {
     var s = x.g.replace(/^they \((boys|girls)\)/, "they"), nm = x.who === "they" && x.t === "now" ? "the boys" : NAMES[x.who], p = { past: "Yesterday, ", now: "Right now, ", fut: "Tomorrow, " }[x.t];
     var line = p + s.replace(/^(he|she|they|I|we)\b/, nm) + ".";
@@ -617,7 +617,7 @@ bdi.he .rt{font-size:1em}
     root: function () { return even(WORDS, function (x) { return x.r; }, 10).map(function (x) { return qRoot(x); }); },
     speed: function () { return shuffle(mixW(24).map(function (x) { return qSort(x, true); }).concat(mixW(12).map(function (x) { return qTr(x, true); }), sample(WORDS, 8).map(function (x) { return qRoot(x, true); }))); }
   };
-  var TITLES = { match: "Match It", sort: "Sort It!", line: "Time Line", tr: "Translate It", clue: "Yesterday, Now, Tomorrow", pasuk: "Find in the Pasuk", root: "What's the Root?", speed: "Speed Round" };
+  var TITLES = { match: "Match It", sort: "Sort It!", line: "Time Line", tr: "Translate It", clue: "Yesterday, Now, Tomorrow", pasuk: "Find in the פסוק", root: "What's the Root?", speed: "Speed Round" };
   var WIN = "Amazing! You know your זְמַנִּים!";
   function fillDetail(x) {
     $("dHe").textContent = x.l; $("dEn").innerHTML = rich(x.m); $("dDef").innerHTML = rich(x.def);

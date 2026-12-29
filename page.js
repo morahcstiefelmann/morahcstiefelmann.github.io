@@ -1,8 +1,8 @@
 const page = document.body.dataset.grade;
 const list = document.getElementById("list");
 const SECTIONS = {
-  "6": ["שרשים and Word List", "Skill List", "Pesukim", "Rashi"],
-  "7": ["שרשים and Word List", "Skill List", "Pesukim", "Rashi"],
+  "6": ["שרשים and Word List", "Skill List", "פסוקים", "רש״י"],
+  "7": ["שרשים and Word List", "Skill List", "פסוקים", "רש״י"],
   "fun": [null],
 };
 const sections = SECTIONS[page];

@@ -342,8 +342,8 @@ function room(i){
       ${s.words.map((w,wi)=>{const k=si+'-'+wi; const lock=w[1]==='#';
         return `<button class="w ${lock?'locked':''}" data-k="${k}" ${lock?'disabled aria-disabled="true"':''}><span class="wt">${w[0]}</span><span class="wl"></span></button>`;}).join('')}
     </div></div>`).join('')}
-    <div class="qs">${r.qs.map((q,qi)=>`<div class="q" data-q="${qi}"><p dir="auto">${esc(q.q)}</p><div class="opts">
-      ${q.o.map((o,oi)=>`<button class="opt" dir="auto" data-o="${oi}">${esc(o)}</button>`).join('')}</div><div class="why" hidden></div></div>`).join('')}</div>
+    <div class="qs">${r.qs.map((q,qi)=>`<div class="q" data-q="${qi}"><p dir="ltr">${esc(q.q)}</p><div class="opts">
+      ${q.o.map((o,oi)=>`<button class="opt" dir="ltr" data-o="${oi}">${esc(o)}</button>`).join('')}</div><div class="why" hidden></div></div>`).join('')}</div>
     <div class="bar">
       <button class="btn" id="check">${S.solved[r.id]?'Room opened ✓':'Try the lock'}</button>
       <button class="btn alt" id="hint">💡 Use a hint (${S.hints})</button>

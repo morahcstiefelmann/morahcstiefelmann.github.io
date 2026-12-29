@@ -374,7 +374,7 @@ bdi.he .rt{font-size:1em}
     <button class="mode m-root" type="button" data-go="tr"><span class="emoji" aria-hidden="true">📜</span><span class="mt">Translate It</span><span class="md">Pick the meaning</span></button>
     <button class="mode m-fix" type="button" data-go="fam"><span class="emoji" aria-hidden="true">👨‍👩‍👧‍👦</span><span class="mt">Pick the Word</span><span class="md">my father, your father…</span></button>
     <button class="mode m-tap2" type="button" data-go="tap"><span class="emoji" aria-hidden="true">👆</span><span class="mt">Tap the Ending</span><span class="md">Tap the letters of the <bdi class="he" lang="he">סוֹפִית</bdi></span></button>
-    <button class="mode m-pasuk2" type="button" data-go="pasuk"><span class="emoji" aria-hidden="true">🔍</span><span class="mt">Find in the Pasuk</span><span class="md">Tap the word that fits</span></button>
+    <button class="mode m-pasuk2" type="button" data-go="pasuk"><span class="emoji" aria-hidden="true">🔍</span><span class="mt">Find in the פסוק</span><span class="md">Tap the word that fits</span></button>
     <button class="mode m-speed" type="button" data-go="speed"><span class="emoji" aria-hidden="true">⚡</span><span class="mt">Speed Round</span><span class="md">60 seconds. Go!</span></button>
   </div>
   <p class="foot">No login, nothing is saved or collected. Every round picks new questions.</p>
@@ -616,7 +616,7 @@ bdi.he .rt{font-size:1em}
     pasuk: function () { return sample(D.pesukim, 8).map(qPas); },
     speed: function () { return shuffle(KEYS.map(function (k) { return qSuf(k, true); }).concat(mixW(30).map(function (x) { return qTr(x, true); }))); }
   };
-  var TITLES = { match: "Match It", suf: "What Does the Ending Mean?", who: "Whose Is It?", tr: "Translate It", fam: "Pick the Word", tap: "Tap the Ending", pasuk: "Find in the Pasuk", speed: "Speed Round" };
+  var TITLES = { match: "Match It", suf: "What Does the Ending Mean?", who: "Whose Is It?", tr: "Translate It", fam: "Pick the Word", tap: "Tap the Ending", pasuk: "Find in the פסוק", speed: "Speed Round" };
   var WIN = "Amazing! You know your סוֹפִיּוֹת!";
   function fillDetail(x) {
     $("dHe").textContent = x.l; $("dEn").innerHTML = rich(x.m); $("dDef").innerHTML = rich(x.def);

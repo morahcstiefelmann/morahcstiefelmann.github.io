@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>פֵּרוּשׁ הַשָּׁרָשִׁים – Skill 5 Game</title>
-<meta name="description" content="Skill 5: the meanings of the שָׁרָשִׁים. Learn 8 roots (א מ ר, ב ר כ, ג ד ל, ד ב ר, ק ר א, ש ל ח, מ צ א, ש מ ע) and practice: Match It, What Does It Mean?, Which Root?, Chumash Words, Fix the Root and a 60-second Speed Round. No login, works on any device.">
+<meta name="description" content="Skill 5: the meanings of the שָׁרָשִׁים. Learn 8 roots (א מ ר, ב ר כ, ג ד ל, ד ב ר, ק ר א, ש ל ח, מ צ א, ש מ ע) and practice: Match It, What Does It Mean?, Which Root?, חומש Words, Fix the Root and a 60-second Speed Round. No login, works on any device.">
 <meta property="og:title" content="פֵּרוּשׁ הַשָּׁרָשִׁים – Skill 5 Game">
-<meta property="og:description" content="What does each שֹׁרֶשׁ mean? Learn 8 roots and find them in words from Chumash. 6 games.">
+<meta property="og:description" content="What does each שֹׁרֶשׁ mean? Learn 8 roots and find them in words from חומש. 6 games.">
 <link rel="icon" href="data:,">
 <meta name="theme-color" content="#e8590c">
 <style>
@@ -335,7 +335,7 @@ bdi.he .rt{font-size:1em}
     <button class="mode m-match" type="button" data-go="match"><span class="emoji" aria-hidden="true">🧩</span><span class="mt">Match It</span><span class="md">Root ↔ meaning</span></button>
     <button class="mode m-mean" type="button" data-go="mean"><span class="emoji" aria-hidden="true">💡</span><span class="mt">What Does It Mean?</span><span class="md">See the root, pick the meaning</span></button>
     <button class="mode m-root" type="button" data-go="root"><span class="emoji" aria-hidden="true">🌱</span><span class="mt">Which Root?</span><span class="md">See the meaning, pick the root</span></button>
-    <button class="mode m-word" type="button" data-go="word"><span class="emoji" aria-hidden="true">📜</span><span class="mt">Chumash Words</span><span class="md">Find the root, then its meaning</span></button>
+    <button class="mode m-word" type="button" data-go="word"><span class="emoji" aria-hidden="true">📜</span><span class="mt">חומש Words</span><span class="md">Find the root, then its meaning</span></button>
     <button class="mode m-fix" type="button" data-go="fix"><span class="emoji" aria-hidden="true">🔀</span><span class="mt">Fix the Root</span><span class="md">Mixed-up and missing letters</span></button>
     <button class="mode m-speed" type="button" data-go="speed"><span class="emoji" aria-hidden="true">⚡</span><span class="mt">Speed Round</span><span class="md">60 seconds. Go!</span></button>
   </div>
@@ -357,7 +357,7 @@ bdi.he .rt{font-size:1em}
     <div class="dhe he" id="dHe" dir="rtl" lang="he"></div>
     <div class="den" id="dEn"></div>
     <div class="ddef" id="dDef"></div>
-    <div class="dex-title">Words from Chumash</div>
+    <div class="dex-title">Words from חומש</div>
     <div class="dex" id="dEx"></div>
     <div class="dnav"><button type="button" class="pill" id="dPrev">← Back</button><button type="button" class="pill" id="dNext">Next →</button></div>
   </div>
@@ -579,7 +579,7 @@ bdi.he .rt{font-size:1em}
 
   // ---------- game engine ----------
   var Q = null;
-  var TITLES = { match: "Match It", mean: "What Does It Mean?", root: "Which Root?", word: "Chumash Words", fix: "Fix the Root", speed: "Speed Round" };
+  var TITLES = { match: "Match It", mean: "What Does It Mean?", root: "Which Root?", word: "חומש Words", fix: "Fix the Root", speed: "Speed Round" };
   function start(mode) {
     clearLater(); stopTimer();
     if (mode === "learn") { show("learn"); return; }

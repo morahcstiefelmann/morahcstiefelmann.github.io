@@ -371,8 +371,8 @@ bdi.he .rt{font-size:1em}
     <button class="mode m-match" type="button" data-go="match"><span class="emoji" aria-hidden="true">🧩</span><span class="mt">Match It</span><span class="md">Root ↔ meaning</span></button>
     <button class="mode m-mean" type="button" data-go="mean"><span class="emoji" aria-hidden="true">💡</span><span class="mt">What Does It Mean?</span><span class="md">See the root, pick the meaning</span></button>
     <button class="mode m-root" type="button" data-go="root"><span class="emoji" aria-hidden="true">🌱</span><span class="mt">Which Root?</span><span class="md">See the meaning, pick the root</span></button>
-    <button class="mode m-word" type="button" data-go="word"><span class="emoji" aria-hidden="true">📜</span><span class="mt">Chumash Words</span><span class="md">Find the root, then its meaning</span></button>
-    <button class="mode m-pasuk2" type="button" data-go="pasuk"><span class="emoji" aria-hidden="true">🔍</span><span class="mt">Find in the Pasuk</span><span class="md">Tap the word with the root</span></button>
+    <button class="mode m-word" type="button" data-go="word"><span class="emoji" aria-hidden="true">📜</span><span class="mt">חומש Words</span><span class="md">Find the root, then its meaning</span></button>
+    <button class="mode m-pasuk2" type="button" data-go="pasuk"><span class="emoji" aria-hidden="true">🔍</span><span class="mt">Find in the פסוק</span><span class="md">Tap the word with the root</span></button>
     <button class="mode m-tap2" type="button" data-go="tap"><span class="emoji" aria-hidden="true">👆</span><span class="mt">Tap the Letters</span><span class="md">Tap the 3 root letters</span></button>
     <button class="mode m-fix" type="button" data-go="fix"><span class="emoji" aria-hidden="true">🔀</span><span class="mt">Fix the Root</span><span class="md">Mixed-up and missing letters</span></button>
     <button class="mode m-speed" type="button" data-go="speed"><span class="emoji" aria-hidden="true">⚡</span><span class="mt">Speed Round</span><span class="md">60 seconds. Go!</span></button>
@@ -600,7 +600,7 @@ bdi.he .rt{font-size:1em}
     fix: function () { var r = shuffle(PRE).map(function (x) { return x.r; }); return shuffle(r.filter(function (x) { return perms(x).length > 1; }).slice(0, 5).map(qScr).concat(sample(PRE, 5).map(function (x) { return qMiss(x.r); }))); },
     speed: function () { var o = []; PRE.forEach(function (x) { o.push(qMean(x.r, true)); o.push(qRoot(x.r, true)); }); return shuffle(o.concat(sample(WORDS, 24).map(function (w) { return qWord(w, true); }))); }
   };
-  var TITLES = { match: "Match It", mean: "What Does It Mean?", root: "Which Root?", word: "Chumash Words", pasuk: "Find in the Pasuk", tap: "Tap the Letters", fix: "Fix the Root", speed: "Speed Round" };
+  var TITLES = { match: "Match It", mean: "What Does It Mean?", root: "Which Root?", word: "חומש Words", pasuk: "Find in the פסוק", tap: "Tap the Letters", fix: "Fix the Root", speed: "Speed Round" };
   var WIN = "Amazing! You know your שָׁרָשִׁים!";
   function cardHe(x) { return x.r; }
   function fillDetail(x) {

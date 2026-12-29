@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Escape the Dark: A Chanukah Escape Room</title>
+<title>Escape the Dark: A חנוכה Escape Room</title>
 <style>
   *{box-sizing:border-box}
   body{margin:0;font-family:"Segoe UI",Arial,sans-serif;background-color:#0b1440;background-image:linear-gradient(#0b1440,#1d2b6b);color:#fff;min-height:100vh}
@@ -95,7 +95,7 @@ function shake(e){e.classList.remove('shake');void e.offsetWidth;e.classList.add
 
 var rooms=[
 {id:'maze',icon:'🌀',title:'The Dark Maze',letter:'M',
- ins:'The lights are out and you can only see a little around you. Guide the 🕯️ to the menorah in the far corner. Use the arrow keys or the buttons.',
+ ins:'The lights are out and you can only see a little around you. Guide the 🕯️ to the מנורה in the far corner. Use the arrow keys or the buttons.',
  hint:'Paths you have already walked stay lit. If you hit a dead end, go back to the last place you had a choice.',
  play:function(a,win){
   var M=['###############','#S#...........#','#.###.#######.#','#...#.......#.#','###.#.#######.#','#.#.#.#...#...#','#.#.###.#.#.#.#','#.#.....#...#.#','#.###########.#','#...........#.#','#.#########.#.#','#.#...#.....#.#','#.###.#.#####.#','#.....#......E#','###############'];
@@ -127,7 +127,7 @@ var rooms=[
   shuffle(items.slice()).forEach(function(x){var b=h('div','big',x[0]);b.onclick=function(){if(b.dataset.n)return;if(x[1]==items[next][1]){next++;b.dataset.n=1;b.appendChild(h('span','n',next));b.style.background='#1f6b45';if(next==items.length)setTimeout(win,300)}else{msg.textContent='Not in order. Start again.';shake(row);next=0;[].forEach.call(row.children,function(c){delete c.dataset.n;c.style.background='';var n=c.querySelector('.n');if(n)n.remove()})}};row.appendChild(b)});
   a.appendChild(row);a.appendChild(msg);
  }},
-{id:'gem',icon:'🔢',title:'Dreidel Numbers',letter:'A',
+{id:'gem',icon:'🔢',title:'סביבון Numbers',letter:'A',
  ins:'Every Hebrew letter has a number (gematria). Use the chart to find the gematria of the word חנוכה',
  hint:'Break it into letters: ח, נ, ו, כ, ה. Find each one in the chart and add them up.',
  play:function(a,win){
@@ -144,8 +144,8 @@ var rooms=[
   deck.forEach(function(x){var c=h('div','card','<span class="f">'+x+'</span>');c.onclick=function(){if(lock||c.classList.contains('up')||c.classList.contains('got'))return;c.classList.add('up');open.push([c,x]);if(open.length==2){lock=true;moves++;st.textContent='Moves: '+moves;var o=open;open=[];if(o[0][1]==o[1][1]){setTimeout(function(){o[0][0].classList.add('got');o[1][0].classList.add('got');lock=false;got++;if(got==8)setTimeout(win,300)},350)}else setTimeout(function(){o[0][0].classList.remove('up');o[1][0].classList.remove('up');lock=false},800)}};row.appendChild(c)});
   a.appendChild(row);
  }},
-{id:'simon',icon:'🎨',title:'Copy the Dreidel',letter:'L',
- ins:'Press WATCH. Seven dreidel letters will flash in a pattern. Tap them back in exactly the same order.',
+{id:'simon',icon:'🎨',title:'Copy the סביבון',letter:'L',
+ ins:'Press WATCH. Seven סביבון letters will flash in a pattern. Tap them back in exactly the same order.',
  hint:'Say the letters out loud as they flash, or write them down. Seven is a lot to hold in your head!',
  play:function(a,win){
   var cols=['#d84343','#3d9b4a','#3a6fd8','#c99a12'],lets=['נ','ג','ה','ש'],seq=[],pos=0,busy=true,btns=[],row=h('div','row'),msg=h('div','msg');
@@ -155,11 +155,11 @@ var rooms=[
   var w=h('button','','WATCH');w.onclick=function(){busy=true;pos=0;msg.textContent='';var k=0;var iv=setInterval(function(){if(k>=seq.length){clearInterval(iv);busy=false;msg.style.color='#cfd8ff';msg.textContent='Your turn!';return}flash(seq[k]);k++},700)};
   a.appendChild(w);a.appendChild(row);a.appendChild(msg);
  }},
-{id:'light',icon:MEN,title:'Light the Menorah',letter:'E',
+{id:'light',icon:MEN,title:'Light the מנורה',letter:'E',
  ins:'Light all 8 candles! But careful: tapping a candle also flips the candles right next to it.',
  hint:'It can be done in just 3 taps. Every candle needs to be flipped an odd number of times, so try taps that do not overlap.',
  play:function(a,win){
-  var s=[0,0,0,0,0,0,0,0],m=h('div','menorah');
+  var s=[0,0,0,0,0,0,0,0],m=h('div','מנורה');
   function draw(){m.innerHTML='';for(var i=0;i<9;i++){if(i==4){var sh=h('div','cand sh lit','<div class="flame">🔥</div><div class="stick"></div>');m.appendChild(sh);continue}(function(idx){var c=h('div','cand'+(s[idx]?' lit':''),'<div class="flame">🔥</div><div class="stick"></div>');c.onclick=function(){[idx-1,idx,idx+1].forEach(function(j){if(j>=0&&j<8)s[j]=1-s[j]});draw();if(s.every(function(x){return x}))setTimeout(win,400)};m.appendChild(c)})(i<4?i:i-1)}}
   draw();a.appendChild(m);var rs=h('button','ghost','Start over');rs.onclick=function(){s=[0,0,0,0,0,0,0,0];draw()};a.appendChild(rs);
  }},
@@ -187,7 +187,7 @@ function numCheck(a,ans,win){
   row.appendChild(inp);row.appendChild(b);a.appendChild(row);a.appendChild(msg);
 }
 
-function progress(n){var w=h('div','prog'),m=h('div','menorah');for(var i=0;i<9;i++){var lit=(i==4)||((i<4?i:i-1)>=8-n);var c=h('div','cand'+(i==4?' sh':'')+(lit?' lit':''),'<div class="flame">🔥</div><div class="stick"></div>');c.style.cursor='default';m.appendChild(c)}w.appendChild(m);return w}
+function progress(n){var w=h('div','prog'),m=h('div','מנורה');for(var i=0;i<9;i++){var lit=(i==4)||((i<4?i:i-1)>=8-n);var c=h('div','cand'+(i==4?' sh':'')+(lit?' lit':''),'<div class="flame">🔥</div><div class="stick"></div>');c.style.cursor='default';m.appendChild(c)}w.appendChild(m);return w}
 function count(){return rooms.filter(function(r){return done[r.id]}).length}
 
 function map(){
@@ -228,7 +228,7 @@ function finalRoom(){
 
 function victory(){
   app.innerHTML='';var w=h('div','room win');
-  w.innerHTML='<div style="font-size:80px">'+MEN+'</div><h1>You escaped the dark!</h1><div class="heb">נס גדול היה שם</div><p style="font-size:20px">A great miracle happened there. Chanukah sameach!</p>';
+  w.innerHTML='<div style="font-size:80px">'+MEN+'</div><h1>You escaped the dark!</h1><div class="heb">נס גדול היה שם</div><p style="font-size:20px">A great miracle happened there. חנוכה שמח!</p>';
   var b=h('button','','Back to the map');b.onclick=map;w.appendChild(b);app.appendChild(w);
 }
 
