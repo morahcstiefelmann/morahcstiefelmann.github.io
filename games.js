@@ -22,6 +22,7 @@ const GAMES = [
   { pages: ["6"], section: "Skill List", title: "Skill 11: שָׁרָשִׁים - Wake early, give, see, get up, be able, bow, travel, fear", image: "skill11.jpg", file: "skill11.html" },
   { pages: ["6"], section: "Skill List", title: "Skill 12: זְמַן הֹוֶה - The four forms of the present tense", image: "skill12.jpg", file: "skill12.html" },
   { pages: ["6"], section: "Skill List", title: "Review: Skills 1–12", review: true, file: "review.html?to=12" },
+  { pages: ["6", "7"], section: "Rashi", title: "Rashi’s Words", image: "rashi-words.jpg", file: "rashi-words.html" },
   { pages: ["6", "7"], section: "Rashi", title: "Rashi Reading Practice", image: "rashi-reading.jpg", file: "rashi-reading.html" },
   { pages: ["6", "7"], section: "Rashi", title: "Rashi Race", image: "rashi-race.jpg", file: "rashi-race.html" },
   { pages: ["6"], section: "Rashi", title: "Every Word Has a Job", image: "every-word-has-a-job.jpg", file: "every-word-has-a-job.html" },
