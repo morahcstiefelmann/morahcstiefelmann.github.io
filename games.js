@@ -54,4 +54,7 @@ const GAMES = [
   { pages: ["6", "7"], section: "Pesukim", title: "Find the Stops", image: "find-the-stops.jpg", file: "find-the-stops.html" },
   { pages: ["6", "7"], section: "Pesukim", title: "Divide the Perek", image: "divide-the-perek.jpg", file: "divide-the-perek.html" },
   { pages: ["6", "7"], section: "Pesukim", title: "על מי נאמר", image: "who-is-it-about.jpg", file: "who-is-it-about.html" },
+  { pages: ["6", "7"], section: "Pesukim", title: "מי אמר למי", image: "who-said-it.jpg", file: "who-said-it.html" },
+  { pages: ["6", "7"], section: "Pesukim", title: "Find the Words", image: "find-the-words.jpg", file: "find-the-words.html" },
+  { pages: ["6", "7"], section: "Pesukim", title: "Which Words Tell Us?", image: "which-words.jpg", file: "which-words.html" },
 ];
