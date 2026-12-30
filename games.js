@@ -28,6 +28,7 @@ const GAMES = [
   { pages: ["fun"], section: "Both Grades", title: "עשר מכות: Escape Room", image: "makkos-escape-room.jpg", file: "makkos-escape-room.html" },
   { pages: ["fun"], section: "Both Grades", title: "Escape Game: Skills 1–15", image: "escape-from-mitzrayim.jpg", file: "escape-from-mitzrayim.html" },
   { pages: ["fun"], section: "Both Grades", title: "חנוכה Game", image: "chanukah-game.jpg", file: "chanukah-game.html" },
+  { pages: ["fun"], section: "Both Grades", title: "Dreidel Game", image: "dreidel-game.jpg", file: "dreidel-game.html" },
   { pages: ["fun"], section: "6th Grade", title: "Review Game פרק י״ד", image: "krias-yam-suf.jpg", file: "krias-yam-suf.html" },
   { pages: ["fun"], section: "6th Grade", title: "The Sea Split!", image: "sea-split-game.jpg", file: "sea-split-game.html" },
   { pages: ["fun"], section: "6th Grade", title: "Review Game פרק ט״ו", image: "az-yashir-marah.jpg", file: "az-yashir-marah.html" },
