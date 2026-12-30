@@ -3,7 +3,7 @@ const list = document.getElementById("list");
 const SECTIONS = {
   "6": ["שרשים and Word List", "Skill List", "פסוקים", "רש״י"],
   "7": ["שרשים and Word List", "Skill List", "פסוקים", "רש״י"],
-  "fun": [null],
+  "fun": ["6th Grade", "7th Grade", "Both Grades"],
 };
 const sections = SECTIONS[page];
 
@@ -32,6 +32,18 @@ function showTopics() {
   });
 }
 
+// Fun & Games: everything on one page, with a heading for each grade
+function showFun() {
+  list.replaceChildren();
+  for (const name of sections) {
+    if (!gamesIn(name).length) continue;
+    const h = document.createElement("h2");
+    h.textContent = name;
+    list.append(h);
+    addGames(name);
+  }
+}
+
 function showSection(name) {
   list.replaceChildren();
   if (name) {
@@ -39,6 +51,10 @@ function showSection(name) {
     back.textContent = "Back to " + pageTitle;
     back.href = "#";
   }
+  addGames(name);
+}
+
+function addGames(name) {
   const section = document.createElement("section");
   const games = gamesIn(name);
   if (games.length === 0) {
@@ -81,7 +97,7 @@ function showSection(name) {
 
 function show() {
   const name = sections[Number(location.hash.slice(1)) - 1];
-  if (sections[0] === null) showSection(null);
+  if (page === "fun") showFun();
   else if (name) showSection(name);
   else showTopics();
   window.scrollTo(0, 0);

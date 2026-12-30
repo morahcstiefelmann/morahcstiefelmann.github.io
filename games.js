@@ -1,6 +1,6 @@
 // The list of everything on the site. Add one line per game, like this:
 // { pages: ["6"], section: "רש״י", title: "Name of game", file: "game-file.html" },
-// { pages: ["fun"], title: "Name of game", file: "game-file.html" },
+// { pages: ["fun"], section: "6th Grade", title: "Name of game", file: "game-file.html" },
 // The section must match a topic name for that grade in page.js.
 // image is optional: it shows a picture button instead of words.
 // file can also be a full web link. While file is "", the button says Coming soon.
@@ -25,8 +25,13 @@ const GAMES = [
   { pages: ["6", "7"], section: "רש״י", title: "רש״י Reading Practice", image: "rashi-reading.jpg", file: "rashi-reading.html" },
   { pages: ["6", "7"], section: "רש״י", title: "רש״י Race", image: "rashi-race.jpg", file: "rashi-race.html" },
   { pages: ["6"], section: "רש״י", title: "Every Word Has a Job", image: "every-word-has-a-job.jpg", file: "every-word-has-a-job.html" },
-  { pages: ["fun"], title: "Escape Game: Skills 1–15", image: "escape-from-mitzrayim.jpg", file: "escape-from-mitzrayim.html" },
-  { pages: ["fun"], title: "חנוכה Game", image: "chanukah-game.jpg", file: "chanukah-game.html" },
+  { pages: ["fun"], section: "Both Grades", title: "עשר מכות: Escape Room", image: "makkos-escape-room.jpg", file: "makkos-escape-room.html" },
+  { pages: ["fun"], section: "Both Grades", title: "Escape Game: Skills 1–15", image: "escape-from-mitzrayim.jpg", file: "escape-from-mitzrayim.html" },
+  { pages: ["fun"], section: "Both Grades", title: "חנוכה Game", image: "chanukah-game.jpg", file: "chanukah-game.html" },
+  { pages: ["fun"], section: "6th Grade", title: "Review Game פרק י״ד", image: "krias-yam-suf.jpg", file: "krias-yam-suf.html" },
+  { pages: ["fun"], section: "6th Grade", title: "Review Game פרק ט״ו", image: "az-yashir-marah.jpg", file: "az-yashir-marah.html" },
+  { pages: ["fun"], section: "7th Grade", title: "Review Game פרק ו׳", image: "nazir-birkas-kohanim.jpg", file: "nazir-birkas-kohanim.html" },
+  { pages: ["fun"], section: "7th Grade", title: "Review Game פרק ח׳", image: "menorah-leviim.jpg", file: "menorah-leviim.html" },
   { pages: ["7"], section: "רש״י", title: "Every Word Has a Job", image: "every-word-has-a-job-7.jpg", file: "every-word-has-a-job-7.html" },
   { pages: ["6", "7"], section: "רש״י", title: "רש״י Words", image: "rashi-words.jpg", file: "rashi-words.html" },
   { pages: ["7"], section: "Skill List", title: "Skill 1", image: "skill1.jpg", file: "skill1.html" },
