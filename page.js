@@ -32,22 +32,30 @@ function showTopics() {
   });
 }
 
-// Fun & Games: everything on one page, with a heading for each grade
+// Fun & Games: a button for each grade, then the games for both grades
 function showFun() {
+  heading1.textContent = pageTitle;
+  back.textContent = backText;
+  back.href = backLink;
   list.replaceChildren();
-  for (const name of sections) {
-    if (!gamesIn(name).length) continue;
-    const h = document.createElement("h2");
-    h.textContent = name;
-    list.append(h);
-    addGames(name);
-  }
+  const grades = document.createElement("div");
+  grades.className = "grades";
+  grades.style.cssText = "margin: 20px 0 36px; text-align: center";
+  ["g6", "g7"].forEach((color, i) => {
+    const button = document.createElement("a");
+    button.className = "grade " + color;
+    button.href = "#" + (i + 1);
+    button.textContent = sections[i];
+    grades.append(button);
+  });
+  list.append(grades);
+  addGames("Both Grades");
 }
 
 function showSection(name) {
   list.replaceChildren();
   if (name) {
-    heading1.textContent = name;
+    heading1.textContent = page === "fun" ? name + " " + pageTitle : name;
     back.textContent = "Back to " + pageTitle;
     back.href = "#";
   }
@@ -97,8 +105,8 @@ function addGames(name) {
 
 function show() {
   const name = sections[Number(location.hash.slice(1)) - 1];
-  if (page === "fun") showFun();
-  else if (name) showSection(name);
+  if (name && name !== "Both Grades") showSection(name);
+  else if (page === "fun") showFun();
   else showTopics();
   window.scrollTo(0, 0);
 }
